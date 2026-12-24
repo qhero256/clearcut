@@ -1,7 +1,11 @@
 """Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py"""
+import contextlib
+import importlib.util
+import io
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import base
 
@@ -96,6 +100,30 @@ class Legal(unittest.TestCase):
                     self.assertIn(a, anclas, f)
                 elif not a.startswith("https://"):
                     self.assertTrue((ROOT / a).exists(), f"{f}: {a}")
+
+    def test_a_fixed_dependency_is_not_forgotten(self):
+        """Un fallo ya visto y sin arreglo no molesta; el día que sale el arreglo, el control de los lunes falla y lo dice."""
+        f = Path(__file__).resolve().parent.parent / "scripts" / "revisar_dependencias.py"
+        spec = importlib.util.spec_from_file_location("revisar_dependencias", f)
+        r = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(r)
+        aviso = "GHSA-de-prueba"
+
+        def red(hay_arreglo):
+            def pide(url, datos=None):
+                if "pypi.org" in url:
+                    return {"info": {"version": "99.0"}}
+                if url.endswith("querybatch"):
+                    return {"results": [{"vulns": [{"id": aviso}]} if q["package"]["name"] == "pillow" else {} for q in datos["queries"]]}
+                return {} if hay_arreglo else {"vulns": [{"id": aviso}]}
+            return pide
+
+        for arreglo in (False, True):
+            dicho = io.StringIO()
+            with mock.patch.object(r, "pide", red(arreglo)), mock.patch.dict(r.VISTOS, {aviso: ("motivo", "NoSaleEnElCodigo")}), \
+                    contextlib.redirect_stdout(dicho):
+                self.assertEqual(r.main(), arreglo)
+            self.assertEqual("subir a 99.0" in dicho.getvalue(), arreglo)
 
 
 if __name__ == "__main__":

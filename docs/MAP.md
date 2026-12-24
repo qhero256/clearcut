@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-87 archivos · 23906 líneas de código.
+87 archivos · 23954 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -102,7 +102,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tests/test_core.py` | 395 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
 | `tests/test_engines.py` | 250 | Los motores de siempre, uno por uno y con medios de muestra.  python tests/test_engines.py |
 | `tests/test_languages.py` | 232 | Abre la app entera en otro idioma: nada en español en pantalla y ningún texto cortado |
-| `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
+| `tests/test_legal.py` | 131 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
 | `tests/test_model.py` | 118 | Reglas de edición del proyecto. Todas las pruebas: scripts/probar.sh |
 | `tests/test_render.py` | 389 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
 | `tests/test_tasks.py` | 520 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
@@ -119,6 +119,6 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `scripts/capturas.py` | 140 | Rehace las capturas del README (docs/img/) con la app de verdad:  <python de ClearCut> scripts/capturas.py es|en |
 | `scripts/fijar_versiones.py` | 45 | Rehace AutoSuite/requirements/*.txt (versiones y sumas SHA-256) a partir de los .in |
 | `scripts/probar_instalacion.py` | 235 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
-| `scripts/revisar_dependencias.py` | 37 | ¿Algún paquete de ClearCut tiene un fallo de seguridad conocido? Pregunta a OSV (osv.dev) |
+| `scripts/revisar_dependencias.py` | 57 | ¿Algún paquete de ClearCut tiene un fallo de seguridad conocido? Pregunta a OSV (osv.dev) |
 | `scripts/probar.sh` | 35 | Pasa todas las pruebas con el Python de ClearCut, de dos en dos y con prioridad baja |
 | `scripts/actualizar-herramientas.sh` | 55 | Pone al día las herramientas de desarrollo de la carpeta `repo/` (pedido del dueño, 2026-11-12: |

@@ -21,7 +21,7 @@ armadas con texto, temporales privados y desconfiar de los archivos que vienen d
     ejecuta nada al instalar).
   - Limpiador de voz y modelos de IA: tamaño y suma en `core/components.py` y `modules/power/__init__.py`. Los modelos son
     ONNX y CTranslate2: datos, no código (nada de `pickle`).
-- **Dependencias vigiladas**: `python3 scripts/revisar_dependencias.py` pregunta a OSV por los 56 paquetes fijados y falla si hay un aviso sin revisar. El 2026-12-22 solo hay uno: Pillow 13.0.0 (CVE-2026-137940, publicado ese
+- **Dependencias vigiladas**: `python3 scripts/revisar_dependencias.py` pregunta a OSV por los 56 paquetes fijados y falla si hay un aviso sin revisar o si uno ya revisado tiene por fin arreglo. GitHub lo pasa en cada cambio y cada lunes. El 2026-12-22 solo hay uno: Pillow 13.0.0 (CVE-2026-137940, publicado ese
   día y sin versión arreglada). Es de `ImageMath`, que ClearCut no usa; el script falla si algún día se usa.
 - **Proyectos de otras personas** (`.clearcut`): JSON con campos conocidos, tipos y límites; 50 MB y 50.000 clips como mucho
   (`studio/model.py`, `from_dict`). Solo admite rutas de este equipo. Una carpeta de red (en Windows, abrirla manda la
@@ -61,4 +61,4 @@ Pruebas que lo vigilan: `tests/test_ai.py` (la clave, la conexión y lo que pued
 1. **Bajo · los lanzadores y la app no van firmados.** Windows (SmartScreen) y macOS (Gatekeeper) avisan la primera vez. Firmar
    cuesta dinero al año (certificado de Windows, cuenta de Apple).
 2. **Rutina · `scripts/revisar_dependencias.py`** al cerrar cada versión, y subir lo que haga falta con
-   `scripts/fijar_versiones.py`. Lo primero: Pillow en cuanto saque la versión que arregla el aviso de arriba.
+   `scripts/fijar_versiones.py`. Cuando Pillow saque la versión que arregla el aviso de arriba, el control falla y dice a cuál subir.
