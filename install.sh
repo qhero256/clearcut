@@ -42,7 +42,7 @@ main() {
     if [ -n "${CLEARCUT_SOURCE:-}" ]; then      # un archivo que ya está en este equipo: pruebas, o un PC sin internet
         cp "$CLEARCUT_SOURCE" "$tmp/c.tar.gz"
     else
-        di "Descargando ClearCut $VERSION…" "Downloading ClearCut $VERSION…"
+        di "Descargando ClearCut ${VERSION}…" "Downloading ClearCut ${VERSION}…"
         baja "$URL" "$tmp/c.tar.gz" || falla "No se pudo descargar. Revisa la conexión a internet y vuelve a intentarlo." \
             "Could not download. Check your internet connection and try again."
         [ "$(suma "$tmp/c.tar.gz")" = "$SUMA" ] || falla "La descarga no coincide con la original y se ha descartado. Vuelve a intentarlo." \

@@ -166,6 +166,23 @@ class Core(unittest.TestCase):
         for n in ("install.sh", "uninstall.sh", "ClearCut.sh", "ClearCut.command"):
             self.assertNotIn(b"\r", lee(n), n)
 
+    @unittest.skipIf(sys.platform == "win32", "es el instalador de Linux y Mac")
+    def test_installer_downloads_and_rejects_a_bad_file(self):
+        """El tramo que baja la versión publicada: con un `curl` de mentira, sin internet. El sh de macOS lo leía mal."""
+        for n in ("install.sh", "uninstall.sh", "ClearCut.sh", "ClearCut.command"):
+            s = (shortcut.ROOT / n).read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"\$\w+[^\x00-\x7F]", s, re.A), [], f"{n}: escribe ${{variable}} si le sigue un símbolo no inglés")
+        d = Path(tempfile.mkdtemp(dir=base.TMP))
+        (d / "curl").write_text('#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\necho otra cosa > "$2"\n')
+        (d / "curl").chmod(0o755)
+        for lang, dice in (("es_ES.UTF-8", "no coincide"), ("en_US.UTF-8", "does not match"), ("C", "no coincide")):
+            r = subprocess.run(["sh", str(shortcut.ROOT / "install.sh")], capture_output=True, encoding="utf-8", env={
+                "PATH": f"{d}{os.pathsep}{os.environ['PATH']}", "HOME": str(d), "TMPDIR": str(d), "LC_ALL": lang})
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertRegex(r.stdout, r"ClearCut [\d.]+…")
+            self.assertIn(dice, r.stderr)
+            self.assertEqual([x.name for x in d.iterdir()], ["curl"], "dejó algo de una descarga que no era la buena")
+
     @unittest.skipIf(sys.platform == "win32", "es el lanzador de Linux y Mac")
     def test_launcher_speaks_your_language(self):
         d = Path(tempfile.mkdtemp(dir=base.TMP))

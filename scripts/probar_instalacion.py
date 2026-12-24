@@ -11,7 +11,6 @@ son de verdad; si no, se abren sin pantalla.
 """
 import argparse
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -60,19 +59,17 @@ def registro() -> str:
 
 
 def espera_la_publicada():
-    """GitHub sirve copias de hasta 5 minutos: espera a que las órdenes de internet sean ya las de esta versión."""
-    v = re.search(r'^VERSION = "(.+)"$', (RAIZ / "AutoSuite/core/about.py").read_text(encoding="utf-8"), re.M)[1]
+    """GitHub sirve copias de hasta 5 minutos: espera a que las órdenes de internet sean ya las de esta carpeta."""
     fin = time.time() + 600
-    for f, dice in (("install.sh", f"VERSION={v}\n"), ("install.ps1", f"$version = '{v}'"), ("uninstall.sh", "main"), ("uninstall.ps1", "Borra")):
+    for f in ("install.sh", "install.ps1", "uninstall.sh", "uninstall.ps1"):
         while True:
             try:
                 with urllib.request.urlopen(WEB + f, timeout=30) as r:
-                    s = r.read().decode("utf-8")
-                if dice in s and "PENDIENTE" not in s:
-                    break
+                    if r.read().split() == (RAIZ / f).read_bytes().split():
+                        break
             except OSError:
                 pass
-            exige(time.time() < fin, f"{WEB}{f} no es la de la versión {v}")
+            exige(time.time() < fin, f"{WEB}{f} no es como el de esta carpeta")
             time.sleep(15)
 
 
@@ -115,6 +112,17 @@ def main():
         else:
             cmd = ["sh", "-c", f"curl -fsSL {WEB}{f} | sh"] if a.publicada else ["sh", str(RAIZ / f)]
         return subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, timeout=900).returncode
+
+    mudo = a.publicada and WIN      # pegada en PowerShell, la orden no puede dar código de salida: cerraría la ventana de la persona
+
+    def cierra():
+        """Bajado de internet, el instalador de Windows deja la app abierta."""
+        if mudo:
+            time.sleep(15)
+            subprocess.run([PS, "-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and "
+                            "$_.ExecutablePath.StartsWith($env:LOCALAPPDATA) -and $_.Name -like 'python*' } | ForEach-Object { "
+                            "Stop-Process -Force -Id $_.ProcessId }"], env=env, check=True)
+            time.sleep(2)
 
     def hay():
         """Todo lo que hay ahora en la carpeta personal, sin las cachés que el propio sistema crea para cualquier programa."""
@@ -165,26 +173,22 @@ def main():
         for p in (acceso, py, programa / "main.py"):
             exige(p.exists(), f"no está {p}")
 
-        if a.publicada and WIN:     # bajado de internet, el instalador deja la ventana abierta
-            time.sleep(15)
-            subprocess.run([PS, "-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and "
-                            "$_.ExecutablePath.StartsWith($env:LOCALAPPDATA) -and $_.Name -like 'python*' } | ForEach-Object { "
-                            "Stop-Process -Force -Id $_.ProcessId }"], env=env, check=True)
-            time.sleep(2)
-
+        cierra()
         di("abrir; con la app abierta no se deja quitar ni actualizar")
         p = abre()
-        exige(orden("uninstall") != 0 and programa.exists() and py.exists(), "se quitó con la app abierta")
-        exige(orden("install") != 0 and programa.exists(), "se actualizó con la app abierta")
+        viejo = programa / "viejo.txt"
+        viejo.write_text("de la versión anterior", encoding="utf-8")
+        exige((orden("uninstall") != 0 or mudo) and viejo.exists() and py.exists(), "se quitó con la app abierta")
+        exige((orden("install") != 0 or mudo) and viejo.exists(), "se actualizó con la app abierta")
         p.kill()
         p.wait()
         time.sleep(1)
         exige((ajustes / "settings.json").exists(), "la app no guardó sus ajustes donde se esperaba")
 
         di("instalar encima (poner al día)")
-        (programa / "viejo.txt").write_text("de la versión anterior", encoding="utf-8")
         exige(orden("install") == 0, "la actualización")
-        exige(not (programa / "viejo.txt").exists() and not (datos / "app.vieja").exists(), "quedó algo de la versión anterior")
+        cierra()
+        exige(programa.exists() and not viejo.exists() and not (datos / "app.vieja").exists(), "quedó algo de la versión anterior")
         exige((ajustes / "settings.json").exists(), "la actualización perdió los ajustes")
 
         # Una copia con enlaces duros (no ocupa) para poder quitarlo dos veces sin bajarlo todo otra vez.

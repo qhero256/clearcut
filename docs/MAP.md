@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-83 archivos · 22167 líneas de código.
+83 archivos · 22188 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -95,7 +95,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | Archivo | Líneas | Qué hace |
 |---------|-------:|----------|
 | `tests/base.py` | 157 | Lo común de las pruebas: ajustes y datos en una carpeta temporal, sin ventanas en pantalla, y medios de muestra |
-| `tests/test_core.py` | 364 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
+| `tests/test_core.py` | 381 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
 | `tests/test_engines.py` | 248 | Los motores de siempre, uno por uno y con medios de muestra.  python tests/test_engines.py |
 | `tests/test_english.py` | 169 | Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py |
 | `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
@@ -114,7 +114,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tools/i18n_check.py` | 139 | Comprobador de traducción.  Uso:  python tools/i18n_check.py [--list] |
 | `scripts/capturas.py` | 117 | Rehace las capturas del README (docs/img/) con la app de verdad:  <python de ClearCut> scripts/capturas.py es|en |
 | `scripts/fijar_versiones.py` | 45 | Rehace AutoSuite/requirements/*.txt (versiones y sumas SHA-256) a partir de los .in |
-| `scripts/probar_instalacion.py` | 218 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
+| `scripts/probar_instalacion.py` | 222 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
 | `scripts/revisar_dependencias.py` | 37 | ¿Algún paquete de ClearCut tiene un fallo de seguridad conocido? Pregunta a OSV (osv.dev) |
 | `scripts/probar.sh` | 35 | Pasa todas las pruebas con el Python de ClearCut, de dos en dos y con prioridad baja |
 | `scripts/actualizar-herramientas.sh` | 55 | Pone al día las herramientas de desarrollo de la carpeta `repo/` (pedido del dueño, 2026-11-12: |
