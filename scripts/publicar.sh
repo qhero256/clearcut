@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$PWD"      # en NTFS la carpeta es de root
-repo=qhero256/ClearCut
+repo=qhero256/clearcut
 falla() { echo "No se publica: $1" >&2; exit 1; }
 
 v=$(sed -n 's/^VERSION = "\([0-9.]*\)"$/\1/p' AutoSuite/core/about.py)

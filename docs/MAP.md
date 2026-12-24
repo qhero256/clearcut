@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-83 archivos · 22029 líneas de código.
+83 archivos · 22037 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -98,7 +98,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tests/test_core.py` | 350 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
 | `tests/test_engines.py` | 248 | Los motores de siempre, uno por uno y con medios de muestra.  python tests/test_engines.py |
 | `tests/test_english.py` | 159 | Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py |
-| `tests/test_legal.py` | 95 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
+| `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
 | `tests/test_model.py` | 118 | Reglas de edición del proyecto. Todas las pruebas: scripts/probar.sh |
 | `tests/test_render.py` | 282 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
 | `tests/test_tasks.py` | 515 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |

@@ -1,7 +1,7 @@
 # ClearCut - una app de Qhero (https://qhero.net) - MIT
 # Quita ClearCut de raiz en Windows, aunque la app ya no abra. / Removes ClearCut completely on Windows.
 #
-#   irm https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.ps1 | iex
+#   irm https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.ps1 | iex
 #
 # Borra el programa, su Python, los modulos de IA, los ajustes y el acceso del menu Inicio. Tus videos y proyectos no se
 # tocan. Lo mismo que "Ajustes > Desinstalar" (AutoSuite/core/uninstall.py).

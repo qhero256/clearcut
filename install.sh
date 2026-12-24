@@ -2,7 +2,7 @@
 # ClearCut · una app de Qhero (https://qhero.net) · MIT
 # Instala ClearCut o lo pone al día, en Linux y en macOS. / Installs ClearCut or updates it, on Linux and macOS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/install.sh | sh
 #
 # Baja la versión publicada por https, comprueba su suma y la deja en la carpeta de datos de tu usuario. No pide la
 # contraseña ni toca el sistema. Todo corre desde main, al final: si la descarga de este guion se corta, no hace nada.
@@ -10,7 +10,7 @@ set -eu
 
 VERSION=5.0
 SUMA=PENDIENTE
-URL=https://github.com/qhero256/ClearCut/releases/download/v$VERSION/ClearCut-$VERSION.tar.gz
+URL=https://github.com/qhero256/clearcut/releases/download/v$VERSION/ClearCut-$VERSION.tar.gz
 
 di() { case "${LC_ALL:-${LC_MESSAGES:-${LANG:-es}}}" in es*|C*|POSIX) printf '\n  %s\n' "$1" ;; *) printf '\n  %s\n' "$2" ;; esac; }
 falla() { di "$1" "$2" >&2; exit 1; }

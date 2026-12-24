@@ -2,7 +2,7 @@
 # ClearCut · una app de Qhero (https://qhero.net) · MIT
 # Quita ClearCut de raíz en Linux y en macOS, aunque la app ya no abra. / Removes ClearCut completely on Linux and macOS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.sh | sh
 #
 # Borra el programa, su Python, los módulos de IA, los ajustes y el acceso del menú. Tus videos y proyectos no se tocan.
 # Lo mismo que «Ajustes › Desinstalar» (AutoSuite/core/uninstall.py). Todo corre desde main, al final.

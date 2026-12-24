@@ -4,7 +4,7 @@ NAME = "ClearCut"
 VERSION = "5.0"
 AUTHOR = "Qhero"
 SITE = "https://qhero.net"
-REPO = "https://github.com/qhero256/ClearCut"
+REPO = "https://github.com/qhero256/clearcut"
 YEAR = "2026"
 
 # (nombre, para qué, licencia, página). La lista completa, paquete a paquete, está en TERCEROS.md;

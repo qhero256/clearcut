@@ -22,7 +22,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
-WEB = "https://raw.githubusercontent.com/qhero256/ClearCut/main/"
+WEB = "https://raw.githubusercontent.com/qhero256/clearcut/main/"
 PS = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 VIDEO = '{"mío": "esto es un proyecto de la persona"}'
 

@@ -1,7 +1,7 @@
 # ClearCut - una app de Qhero (https://qhero.net) - MIT
 # Instala ClearCut o lo pone al dia en Windows 10 y 11. / Installs ClearCut or updates it on Windows 10 and 11.
 #
-#   irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/qhero256/clearcut/main/install.ps1 | iex
 #
 # Baja la version publicada por https, comprueba su suma y la deja en la carpeta de datos de tu usuario. No pide permisos
 # de administrador. Todo corre dentro de un bloque: no cambia nada de tu ventana de PowerShell ni la cierra.
@@ -12,7 +12,7 @@ $ccBien = & {
 
     $version = '5.0'
     $suma = 'PENDIENTE'
-    $url = "https://github.com/qhero256/ClearCut/releases/download/v$version/ClearCut-$version.zip"
+    $url = "https://github.com/qhero256/clearcut/releases/download/v$version/ClearCut-$version.zip"
 
     function Di([string]$es, [string]$en, [string]$color = 'Cyan') {      # este archivo va sin tildes (\u00f3): asi lo leen igual todos los PowerShell
         $x = if ((Get-UICulture).TwoLetterISOLanguageName -eq 'es') { $es } else { $en }

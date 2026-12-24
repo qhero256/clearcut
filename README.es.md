@@ -12,8 +12,8 @@ Editor de video · Limpieza de voz · Quitar silencios · Subtítulos · Música
 
 Hecho por **Qhero** · [qhero.net](https://qhero.net) · [Licencia y créditos](#-privacidad-licencia-y-créditos)
 
-[![Descargar](https://img.shields.io/github/v/release/qhero256/ClearCut?label=descargar&color=2bd4d9)](https://github.com/qhero256/ClearCut/releases/latest)
-[![Pruebas](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml)
+[![Descargar](https://img.shields.io/github/v/release/qhero256/clearcut?label=descargar&color=2bd4d9)](https://github.com/qhero256/clearcut/releases/latest)
+[![Pruebas](https://github.com/qhero256/clearcut/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/qhero256/clearcut/actions/workflows/pruebas.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-2ed573.svg)](LICENSE)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-f5a524.svg)
 
@@ -48,7 +48,7 @@ administrador y no toca el Python que ya tengas.
 Clic derecho en el botón **Inicio** › **Terminal** (o **Windows PowerShell**), pega esto y pulsa <kbd>Intro</kbd>:
 
 ```powershell
-irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/qhero256/clearcut/main/install.ps1 | iex
 ```
 
 </td></tr>
@@ -57,7 +57,7 @@ irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
 Abre **Terminal** (<kbd>Cmd</kbd>+<kbd>Espacio</kbd> y escribe *Terminal*), pega esto y pulsa <kbd>Intro</kbd>:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/install.sh | sh
 ```
 
 </td></tr>
@@ -67,7 +67,7 @@ Abre una terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>), pega esto con <
 y pulsa <kbd>Intro</kbd>:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/install.sh | sh
 ```
 
 </td></tr>
@@ -82,7 +82,7 @@ Al terminar, ClearCut se abre solo y queda en tu menú de aplicaciones. 🎉
 
 ### Opción 2: descargarlo
 
-1. **[⬇ Descargar ClearCut 5.0 (ZIP)](https://github.com/qhero256/ClearCut/releases/download/v5.0/ClearCut-5.0.zip)** y descomprímelo donde lo quieras tener.
+1. **[⬇ Descargar ClearCut 5.0 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.0/ClearCut-5.0.zip)** y descomprímelo donde lo quieras tener.
 2. Abre el archivo de tu sistema:
 
 | Sistema | Abre | Si protesta la primera vez |
@@ -164,8 +164,8 @@ En un Mac, usa <kbd>Cmd</kbd> en lugar de Ctrl.
 
 | Sistema | Orden |
 |---|---|
-| 🪟 **Windows** | `irm https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.ps1 \| iex` |
-| 🍎 **macOS** y 🐧 **Linux** | `curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.sh \| sh` |
+| 🪟 **Windows** | `irm https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.ps1 \| iex` |
+| 🍎 **macOS** y 🐧 **Linux** | `curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.sh \| sh` |
 
 Quita el programa, su propio Python, los módulos de IA, los ajustes, los temporales y el acceso del menú. **Tus videos y proyectos
 no se tocan nunca**, y si tenías uno sin guardar, te lo deja en tu carpeta de usuario. Si descargaste el ZIP, borra también esa
@@ -182,7 +182,7 @@ carpeta.
 | Un clip dice «No se encuentra» | El archivo se movió o cambió de nombre: clic derecho en la biblioteca y cámbialo |
 | Se cerró de golpe | Ábrelo otra vez: ofrece recuperar el proyecto (se guarda solo cada pocos segundos) |
 
-¿Otra cosa? [Cuéntalo aquí](https://github.com/qhero256/ClearCut/issues). Si es un problema de seguridad, mira
+¿Otra cosa? [Cuéntalo aquí](https://github.com/qhero256/clearcut/issues). Si es un problema de seguridad, mira
 [SECURITY.es.md](SECURITY.es.md).
 
 > [!NOTE]

@@ -12,8 +12,8 @@ Video editor · Voice cleaning · Silence remover · Subtitles · Music that fit
 
 Made by **Qhero** · [qhero.net](https://qhero.net) · [License and credits](#-privacy-license-and-credits)
 
-[![Download](https://img.shields.io/github/v/release/qhero256/ClearCut?label=download&color=2bd4d9)](https://github.com/qhero256/ClearCut/releases/latest)
-[![Tests](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml)
+[![Download](https://img.shields.io/github/v/release/qhero256/clearcut?label=download&color=2bd4d9)](https://github.com/qhero256/clearcut/releases/latest)
+[![Tests](https://github.com/qhero256/clearcut/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/qhero256/clearcut/actions/workflows/pruebas.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ed573.svg)](LICENSE)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-f5a524.svg)
 
@@ -48,7 +48,7 @@ administrator password and does not touch the Python you may already have.
 Right-click the **Start** button › **Terminal** (or **Windows PowerShell**), paste this and press <kbd>Enter</kbd>:
 
 ```powershell
-irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/qhero256/clearcut/main/install.ps1 | iex
 ```
 
 </td></tr>
@@ -57,7 +57,7 @@ irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
 Open **Terminal** (<kbd>Cmd</kbd>+<kbd>Space</kbd>, type *Terminal*), paste this and press <kbd>Enter</kbd>:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/install.sh | sh
 ```
 
 </td></tr>
@@ -67,7 +67,7 @@ Open a terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>), paste this with <
 and press <kbd>Enter</kbd>:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/install.sh | sh
 ```
 
 </td></tr>
@@ -82,7 +82,7 @@ ClearCut opens by itself when it finishes, and stays in your applications menu. 
 
 ### Option 2: download it
 
-1. **[⬇ Download ClearCut 5.0 (ZIP)](https://github.com/qhero256/ClearCut/releases/download/v5.0/ClearCut-5.0.zip)** and unzip it wherever you want to keep it.
+1. **[⬇ Download ClearCut 5.0 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.0/ClearCut-5.0.zip)** and unzip it wherever you want to keep it.
 2. Open the file for your system:
 
 | System | Open | If it complains the first time |
@@ -164,8 +164,8 @@ On a Mac, use <kbd>Cmd</kbd> instead of Ctrl.
 
 | System | Command |
 |---|---|
-| 🪟 **Windows** | `irm https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.ps1 \| iex` |
-| 🍎 **macOS** and 🐧 **Linux** | `curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.sh \| sh` |
+| 🪟 **Windows** | `irm https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.ps1 \| iex` |
+| 🍎 **macOS** and 🐧 **Linux** | `curl -fsSL https://raw.githubusercontent.com/qhero256/clearcut/main/uninstall.sh \| sh` |
 
 It removes the program, its own Python, the AI modules, the settings, the temporary files and the menu shortcut. **Your videos and
 projects are never touched**, and if you had one unsaved, it is left in your user folder. If you downloaded the ZIP, delete that
@@ -182,7 +182,7 @@ folder too.
 | A clip says «Not found» | The file was moved or renamed: right-click it in the library and replace it |
 | It closed suddenly | Open it again: it offers to recover the project (it saves itself every few seconds) |
 
-Something else? [Tell us here](https://github.com/qhero256/ClearCut/issues). For a security problem, see [SECURITY.md](SECURITY.md).
+Something else? [Tell us here](https://github.com/qhero256/clearcut/issues). For a security problem, see [SECURITY.md](SECURITY.md).
 
 > [!NOTE]
 > Every version is installed, opened, tested and removed automatically on Windows, macOS and Linux before it is published. Daily

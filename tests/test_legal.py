@@ -52,6 +52,14 @@ class Legal(unittest.TestCase):
                   "onnx runtime", "cudnn", "whisper", "modnet", "birefnet", "demucs", "real-esrgan", "libxcb-cursor"):
             self.assertIn(x, LISTA)
 
+    def test_repo_name(self):
+        """El repositorio se llama «clearcut», en minúscula: las insignias y las órdenes de instalar no pueden depender de una redirección."""
+        self.assertEqual(about.REPO, "https://github.com/qhero256/clearcut")
+        for que in ("README*", "SECURITY*", "*install.*", "scripts/*.*", "docs/CHANGELOG.md"):
+            for f in ROOT.glob(que):
+                for m in re.findall(r"qhero256/(clearcut)\b", f.read_text(encoding="utf-8"), re.I):
+                    self.assertEqual(m, "clearcut", f.name)
+
     def test_downloads_are_checked(self):
         """Todo lo que se baja va por https, de una versión fija y con su suma."""
         for clave, (_, rev, archivos, _) in power.MODELS.items():
