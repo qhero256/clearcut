@@ -34,6 +34,12 @@ ClearCut no los reparte: el lanzador los baja de su sitio oficial (PyPI, GitHub)
 | pycparser | BSD-3-Clause | https://github.com/eliben/pycparser |
 | typing-extensions | PSF-2.0 | https://github.com/python/typing_extensions |
 | certifi | MPL-2.0 | https://github.com/certifi/python-certifi |
+| keyring, jaraco-classes, jaraco-context, jaraco-functools | MIT | https://github.com/jaraco/keyring |
+| more-itertools | MIT | https://github.com/more-itertools/more-itertools |
+| cryptography (solo Linux) | Apache-2.0 o BSD-3-Clause; lleva OpenSSL, Apache-2.0 | https://cryptography.io |
+| secretstorage (solo Linux) | BSD-3-Clause | https://github.com/mitya57/secretstorage |
+| jeepney (solo Linux) | MIT | https://gitlab.com/takluyver/jeepney |
+| pywin32-ctypes (solo Windows) | BSD-3-Clause | https://github.com/enthought/pywin32-ctypes |
 | DeepFilterNet 3 (`deep-filter`) | MIT o Apache-2.0 | https://github.com/Rikorose/DeepFilterNet |
 
 ## Módulos potentes, solo si se piden · AI modules, only on request

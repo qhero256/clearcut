@@ -2,6 +2,7 @@
 
 Los paisajes, la voz y la música los inventa este guion: en las imágenes no hay nada de nadie.
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -16,9 +17,15 @@ from PySide6.QtGui import QFontInfo  # noqa: E402
 from PySide6.QtWidgets import QToolButton, QWidget  # noqa: E402
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else "es"
-FOTOS, VOZ, MUSICA, TITULO = {
-    "es": (("Amanecer", "Valle", "Noche", "Desierto"), "Narración", "Música tranquila", "Mi viaje a la montaña"),
-    "en": (("Sunrise", "Valley", "Night", "Desert"), "Voice-over", "Calm music", "My mountain trip")}[LANG]
+FOTOS, VOZ, MUSICA, TITULO, PIDE, DICE, FINAL = {
+    "es": (("Amanecer", "Valle", "Noche", "Desierto"), "Narración", "Música tranquila", "Mi viaje a la montaña",
+           "Quita el valle, acerca la imagen en la noche y despídete al final",
+           "Quito el valle, acerco poco a poco la imagen en la noche y añado una despedida. La música baja un poco para que se oiga la voz.",
+           "¡Hasta la próxima!"),
+    "en": (("Sunrise", "Valley", "Night", "Desert"), "Voice-over", "Calm music", "My mountain trip",
+           "Remove the valley, zoom in on the night shot and say goodbye at the end",
+           "I remove the valley, slowly zoom in on the night shot and add a goodbye. The music goes down a little so the voice is clear.",
+           "See you next time!")}[LANG]
 
 
 def paisaje(name, cielo, tono, sol, seed, n=6, w=1920, h=1080):
@@ -80,7 +87,7 @@ from core import i18n, settings  # noqa: E402
 settings.set("lang", LANG)
 i18n.load_lang()
 base.look()
-from studio import app as A  # noqa: E402
+from studio import app as A, assistant  # noqa: E402
 from studio.fx import TRANSITIONS  # noqa: E402
 from studio.presets import TEXTS  # noqa: E402
 
@@ -113,5 +120,21 @@ w.go("herramientas")
 base.wait(1500)
 guarda(w, "herramientas")
 misma_letra(w)
+w.go("editor")
+settings.set("ai", {"service": "gemini", "models": {}})
+a, (uno, valle, noche, _) = assistant.Assistant(w, d, []), d.project.main.clips
+musica = next(c for t in d.project.tracks for c in t.clips if c.name.startswith(MUSICA))
+a.show()
+a.resize(640, 600)
+a.wish.setPlainText(PIDE)
+a.seen, a.opened, a.until = d.history.past[-1], d.opened, None
+a.answer(json.dumps({"mensaje": DICE, "cambios": [
+    {"tipo": "quitar", "clips": [valle.id]},
+    {"tipo": "zoom", "desde": noche.start + .5, "hasta": noche.end - .5, "escala": 1.2, "hacia": [.74, .2]},
+    {"tipo": "texto", "texto": FINAL, "desde": d.project.main.clips[-1].end - 3, "dur": 3},
+    {"tipo": "ajuste", "clips": [musica.id], "props": {"volume": .4}}]}))
+base.wait(400)
+guarda(a, "ia")
+a.close()
 w.leaving = True
 w.close()

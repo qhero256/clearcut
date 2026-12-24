@@ -8,16 +8,17 @@ de imágenes sueltas y salen nítidos en cualquier pantalla.
 import functools
 import html
 import math
+import os
 
-from PySide6.QtCore import (QByteArray, QEvent, QLocale, QMimeData, QPoint, QPointF, QRectF, QSize, Qt, QTimer,
-                            Signal)
-from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QIcon, QKeyEvent, QPainter,
+from PySide6.QtCore import (QByteArray, QDir, QEvent, QLibraryInfo, QLocale, QMimeData, QPoint, QPointF, QRectF, QSize, Qt,
+                            QTimer, QTranslator, Signal)
+from PySide6.QtGui import (QColor, QDrag, QFont, QFontDatabase, QFontMetrics, QIcon, QKeyEvent, QPainter,
                            QPainterPath, QPalette, QPen, QPixmap)
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QColorDialog, QComboBox, QDoubleSpinBox, QFrame,
                                QGridLayout, QHBoxLayout, QLabel, QLayout, QMenu, QPushButton, QScrollArea, QSlider, QToolButton, QVBoxLayout, QWidget, QWidgetAction)
 
-from core.i18n import get_lang, t
+from core.i18n import RTL, get_lang, t
 
 THEMES = {
     "oscuro": dict(bg="#0c0f14", panel="#141920", raised="#1c232d", hover="#27303d", line="#252d39", text="#eaeff6",
@@ -35,15 +36,50 @@ class C:
     """Colores del tema activo: `C.accent`, `C.panel`…"""
 
 
+REGION = {"es": "es_ES", "en": "en_US", "pt": "pt_BR", "fr": "fr_FR", "it": "it_IT", "id": "id_ID", "fil": "fil_PH", "tr": "tr_TR",
+          "el": "el_GR", "ja": "ja_JP", "zh": "zh_CN", "hi": "hi_IN", "ar": "ar_MA", "fa": "en_US"}     # ar y fa, con cifras 0-9
+# «Inter» no trae estas letras, y el japonés y el chino comparten códigos con dibujos distintos: hay que decir cuál.
+LETTERS = {"ja": ("Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP"),
+           "zh": ("Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"),
+           "hi": ("Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Lohit Devanagari")}
+
+
+def _speak(app: QApplication) -> list[str]:
+    """Pone a Qt en el idioma de la app: decimales, menú de copiar y pegar, sentido de la escritura. Devuelve las letras."""
+    lang = get_lang()
+    # Los decimales, como en el idioma de la app: 0.5 en inglés y 0,5 en español (salvo que el equipo use punto).
+    if lang in RTL or lang != QLocale.system().name().split("_")[0]:
+        QLocale.setDefault(QLocale(REGION[lang]))
+    q = QTranslator(app)
+    if any(q.load(f"qtbase_{x}", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)) for x in (lang, REGION[lang])):
+        app.installTranslator(q)
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if lang in RTL else Qt.LayoutDirection.LeftToRight)
+    hay = set(QFontDatabase.families()) if lang in LETTERS else ()
+    return ["Inter", *(x for x in LETTERS.get(lang, ()) if x in hay)]
+
+
+def painted(f):
+    """Para los `paintEvent` largos: el pincel se suelta aunque dibujar falle. Si queda vivo, Qt cierra la app de golpe."""
+    @functools.wraps(f)
+    def paint(self, e):
+        with QPainter(self) as p:
+            f(self, e, p)
+    return paint
+
+
+def ltr(w: QWidget) -> QWidget:
+    """Lo que va por tiempo o por números (línea de tiempo, reproductor, barras) no se voltea en árabe ni en persa."""
+    w.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+    return w
+
+
 def apply(app: QApplication, theme: str = "oscuro") -> None:
     for k, v in THEMES.get(theme, THEMES["oscuro"]).items():
         setattr(C, k, v)
     C.theme = theme
     pix.cache_clear()
-    # Los decimales, como en el idioma de la app: 0.5 en inglés y 0,5 en español (salvo que el equipo use punto).
-    if get_lang() != QLocale.system().name()[:2]:
-        QLocale.setDefault(QLocale("en_US" if get_lang() == "en" else "es_ES"))
-    f = QFont("Inter")
+    letras = _speak(app)
+    f = QFont(letras)
     f.setPixelSize(13)
     app.setFont(f)
     p = QPalette()
@@ -57,9 +93,10 @@ def apply(app: QApplication, theme: str = "oscuro") -> None:
         p.setColor(QPalette.ColorGroup.Disabled, rol, QColor(C.faint))
     app.setStyle("Fusion")
     app.setPalette(p)
+    QDir.setSearchPaths("clearcut", [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")])
     # La primera regla es por macOS: allí setFont() no basta, cada tipo de control trae la letra del sistema.
     app.setStyleSheet(f"""
-QWidget {{ font-family:"Inter"; font-size:13px; }}
+QWidget {{ font-family:{", ".join(f'"{x}"' for x in letras)}; font-size:13px; }}
 QToolTip {{ background:{C.raised}; color:{C.text}; border:1px solid {C.line}; padding:5px 8px; border-radius:6px; }}
 QLabel[soft="true"] {{ color:{C.soft}; }}
 QLabel[h1="true"] {{ font-size:26px; font-weight:700; }}
@@ -87,7 +124,7 @@ QPushButton[kind="ghost"]:focus, QToolButton[kind="ghost"]:focus {{ border-color
 QPushButton[kind="ghost"]:checked, QToolButton[kind="ghost"]:checked {{ background:{C.hover}; color:{C.accent}; }}
 QPushButton[kind="gold"] {{ background:transparent; border:1px solid {C.gold}; color:{C.gold}; font-weight:650; }}
 QPushButton[kind="gold"]:hover {{ background:{C.gold}; color:{'#1a1200' if theme != 'claro' else '#fff'}; }}
-QPushButton[seg="true"] {{ border-radius:7px; border:1px solid transparent; background:transparent; padding:5px 11px; color:{C.soft}; }}
+QPushButton[seg="true"] {{ border-radius:7px; border:1px solid transparent; background:transparent; padding:5px 6px; color:{C.soft}; }}
 QPushButton[seg="true"]:hover {{ color:{C.text}; }}
 QPushButton[seg="true"]:checked {{ background:{C.hover}; color:{C.text}; font-weight:650; }}
 QPushButton[seg="true"]:focus {{ border-color:{C.accent}; }}
@@ -115,6 +152,9 @@ QSlider::handle:horizontal:focus {{ border:2px solid {C.accent}; width:12px; hei
 QProgressBar {{ background:{C.hover}; border:none; border-radius:4px; height:8px; text-align:center; }}
 QProgressBar::chunk {{ background:{C.accent}; border-radius:4px; }}
 QCheckBox {{ spacing:8px; }}
+QCheckBox::indicator, QListWidget::indicator {{ width:14px; height:14px; border:1px solid {C.soft}; border-radius:4px; background:{C.raised}; }}
+QCheckBox::indicator:checked, QListWidget::indicator:checked {{ background:{C.accent}; border-color:{C.accent}; image:url(clearcut:check-{theme if theme in THEMES else "oscuro"}.svg); }}
+QCheckBox::indicator:focus {{ border:2px solid {C.text}; width:12px; height:12px; }}
 QPushButton[kind="use"]:checked {{ border-color:{C.accent}; background:{C.hover}; }}
 QTabWidget::pane {{ border:1px solid {C.line}; border-radius:10px; top:-1px; }}
 QTabBar::tab {{ background:transparent; color:{C.soft}; padding:8px 14px; border:none; border-bottom:2px solid transparent; }}
@@ -349,7 +389,7 @@ class Combo(NoWheel, QComboBox):
 
     def paintEvent(self, e):
         super().paintEvent(e)
-        QPainter(self).drawPixmap(self.width() - 22, (self.height() - 14) // 2, pix("down", C.soft, 14))
+        QPainter(self).drawPixmap(8 if self.isRightToLeft() else self.width() - 22, (self.height() - 14) // 2, pix("down", C.soft, 14))
 
 
 class Toggle(QAbstractButton):
@@ -383,7 +423,7 @@ class Toggle(QAbstractButton):
         p.drawRoundedRect(QRectF(1, 1, 36, 20), 10, 10)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(C.on_accent if on else C.soft))
-        p.drawEllipse(QPointF(27 if on else 11, 11), 6.5, 6.5)
+        p.drawEllipse(QPointF(27 if on != self.isRightToLeft() else 11, 11), 6.5, 6.5)
 
 
 class _Slider(NoWheel, QSlider):
@@ -439,7 +479,7 @@ class Slider(QWidget):
         self.default = value if default is None else default
         self.name = label(name)
         self.name.setToolTip(plain(tip or t("Doble clic: valor normal")))
-        self.bar = _Slider(Qt.Orientation.Horizontal)
+        self.bar = ltr(_Slider(Qt.Orientation.Horizontal))
         self.bar.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.bar.setRange(0, 1000)
         self.bar.setAccessibleName(name)
@@ -623,7 +663,7 @@ class Section(QWidget):
     def open(self, v: bool):
         self.opened = v
         self.body.setVisible(v)
-        self.head.setIcon(icon("down" if v else "next", C.soft))
+        self.head.setIcon(icon("down" if v else "prev" if self.isRightToLeft() else "next", C.soft))
 
 
 MIME = "application/x-clearcut-item"
@@ -678,6 +718,9 @@ class Tiles(QWidget):
             x += 1
             if x == n:
                 x, y = 0, y + self.th + 30
+        if self.isRightToLeft():
+            for r in self.pos:
+                r.moveRight(W - r.x())
         self.setMinimumHeight(int(y + (self.th + 30 if x else 0)) + 4)
         self.update()
 
@@ -689,8 +732,8 @@ class Tiles(QWidget):
         if 0 <= self.over < len(self.pos):
             self.update(self.pos[self.over].toRect())
 
-    def paintEvent(self, e):
-        p = QPainter(self)
+    @painted
+    def paintEvent(self, e, p):
         p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         f = QFont(self.font())
         f.setPixelSize(11)
@@ -826,7 +869,7 @@ class Tiles(QWidget):
         fichas = [i for i, it in enumerate(self.items) if "head" not in it]
         if not fichas:
             return super().keyPressEvent(e)
-        paso = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1}.get(e.key())
+        paso = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1}.get(e.key(), 0) * (-1 if self.isRightToLeft() else 1)
         n = max(1, (self.width() + 8) // (self.real + 8))
         paso = paso or {Qt.Key.Key_Down: n, Qt.Key.Key_Up: -n}.get(e.key())
         if paso:

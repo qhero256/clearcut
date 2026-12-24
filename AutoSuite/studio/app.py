@@ -19,7 +19,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (QAbstractButton, QAbstractSlider, QApplication, QComboBox, QFileDialog, QFrame, QLineEdit, QMenu,
                                QPlainTextEdit, QProgressBar, QSplitter, QStackedWidget, QWidget)
 
-from core import about, donations, performance, settings, shortcut, uninstall
+from core import about, donations, performance, settings, shortcut, uninstall, vault
 from core.i18n import t, tp
 from core.utils import open_folder
 from studio import dialogs, doc, forms, style
@@ -180,6 +180,7 @@ class Window(QWidget):
                      b("trim_l", lambda: d.cut_side(True), t("Quitar lo que hay a la izquierda del cursor (Q)")),
                      b("trim_r", lambda: d.cut_side(False), t("Quitar lo que hay a la derecha del cursor (W)"))]
         return box(row(*self.cuts, self.bin, self.dup, 8,
+                       btn(t("Editar con IA"), "magic", lambda: self.tasks.run("asistente"), "ghost", t("Pide los cambios con tus palabras")),
                        btn(t("Quitar silencios"), "silence", lambda: self.tasks.run("silencios"), "ghost", t("Corta las pausas y junta lo que hablas")),
                        btn(t("Limpiar la voz"), "wave", lambda: self.tasks.run("limpiar"), "ghost", t("Quita ruido y respiros y empareja el volumen")),
                        b("mic", lambda: self.tasks.run("grabar"), t("Grabar mi voz")),
@@ -599,7 +600,12 @@ class Window(QWidget):
     def _erase(self):
         if self.jobs.queue and not forms.ask(self, t("Hay un trabajo en marcha"), t("Si sigues, se cancela."), t("Cancelar el trabajo y seguir")):
             return
-        if not self.leave():
+        if self.leave():                # las claves de IA están en el llavero del sistema, no en una carpeta, y puede pedir la contraseña
+            dialogs._Ask(self, vault.clear, self._erased)
+
+    def _erased(self, keys: bool):
+        if not keys and not forms.ask(self, t("No se pudo borrar una clave de IA"), t(
+                "El llavero de tu sistema no dejó borrarla. Desbloquéalo y vuelve a intentarlo."), t("Desinstalar de todos modos")):
             return
         self.leaving = True
         self.close()

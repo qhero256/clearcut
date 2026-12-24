@@ -195,7 +195,7 @@ class Render(unittest.TestCase):
         """Lo pegado de una web trae espacios «duros»: la frase no cabía y se salía del cuadro."""
         from studio.compositor import text_image, text_key
         frase = "Una frase pegada de una página que no cabe en una sola línea del cuadro de texto"
-        a, b = (text_image(*text_key(Clip(kind="text", text=x, size=.1), -1), 360, 16 / 9) for x in (frase, frase.replace(" ", "\xa0")))
+        a, b = (text_image(*text_key(Clip(kind="text", text=x, size=.1)), 360, 16 / 9) for x in (frase, frase.replace(" ", "\xa0")))
         self.assertEqual((a.width(), a.height()), (b.width(), b.height()))
 
     def test_no_black_line_at_480p(self):
@@ -305,6 +305,83 @@ class Render(unittest.TestCase):
         q = Compositor(FramePool()).render(p, .5, (640, 360))
         self.assertEqual(q.pixelColor(100, 180).getRgb()[:3], (255, 0, 0))
         self.assertNotEqual(q.pixelColor(500, 180).getRgb()[:3], (255, 0, 0))
+
+
+class Scripts(unittest.TestCase):
+    """Títulos en idiomas que no usan nuestras letras."""
+    @classmethod
+    def setUpClass(cls):
+        load_fonts()
+
+    def draw(self, text, active=(), chars=-1, **k):
+        from studio.compositor import text_image, text_key
+        im = text_image(*text_key(Clip(kind="text", text=text, color="#ffffff", word_color="#ff0000", shadow=False, **k), active, chars), 480, 16 / 9)
+        a = np.frombuffer(im.constBits(), np.uint8).reshape(im.height(), im.bytesPerLine() // 4, 4)[:, :im.width()].astype(int)
+        return a[..., 3] > 128, (a[..., 2] > 128) & (a[..., 1] < 90)      # lo escrito · lo que va en rojo
+
+    def test_arabic_reads_from_the_right(self):
+        """Las palabras salían en orden inverso: la primera, a la izquierda."""
+        todo, rojo = self.draw("مرحبا بكم في القناة", (0, 5))
+        x = np.nonzero(rojo.any(0))[0]
+        self.assertGreater(x.min(), todo.shape[1] * .6)
+        _, rojo = self.draw("Hola a todos los demás", (0, 4))
+        self.assertLess(np.nonzero(rojo.any(0))[0].max(), rojo.shape[1] * .4)
+        escrito, _ = self.draw("مرحبا بكم في القناة", chars=5)      # al «escribirse», empieza por la derecha
+        self.assertGreater(np.nonzero(escrito.any(0))[0].min(), escrito.shape[1] * .6)
+
+    def test_punctuation_falls_on_its_side(self):
+        """La coma de «2025،» salía a la derecha del número: suelta, una cifra no sabe que la línea va al revés."""
+        import re
+        from studio.compositor import _right_to_left, _visual
+
+        def marcas(s):
+            li = [(m[0], m.start(), " ") for m in re.finditer(r"\S+", s)]
+            return {x[0]: q for x, _, q in _visual(li, _right_to_left(s))}
+        self.assertEqual(marcas("مرحبا 2025، كيف"), {"كيف": "", "2025،": "\u200f", "مرحبا": ""})
+        self.assertEqual(marcas("أحب YouTube، حقا")["YouTube،"], "\u200f")
+        self.assertEqual(marcas("Hello مرحبا، you 2025!"), {"Hello": "", "مرحبا،": "\u200e", "you": "", "2025!": ""})
+        coma, solo = self.draw("مرحبا ،2025")[0], self.draw("مرحبا 2025،")[0]
+        self.assertEqual(coma.shape[0], solo.shape[0])
+        izq = np.nonzero(solo.any(0))[0].min()
+        self.assertGreater(np.nonzero(solo[:, izq:izq + 4].any(1))[0].min(), solo.shape[0] * .4)        # lo primero por la izquierda es la coma, abajo
+
+    def test_chinese_and_japanese_break_into_lines(self):
+        """No llevan espacios: el título entero contaba como una palabra y la letra se encogía hasta no leerse."""
+        from studio.compositor import _BREAK
+        uno, _ = self.draw("日本語", size=.1)
+        for s in ("これはとても長い日本語のタイトルなので、自動的に改行されるはずです。", "欢迎来到我的频道，今天我们来学习如何剪辑视频，非常简单。"):
+            m, _ = self.draw(s, size=.1, wrap=.8)
+            self.assertGreater(m.shape[0], uno.shape[0] * 1.8)
+            self.assertLessEqual(m.shape[1], 480 * 16 / 9)
+        trozos = _BREAK.split("「世界」、iPhone 15で。ちょっと")
+        self.assertIn("iPhone 15", trozos)
+        self.assertFalse([x for x in trozos if x[0] in "」、。ょっ" or x[-1] == "「"], trozos)
+
+    def test_the_word_being_spoken(self):
+        from studio.compositor import _spoken
+        self.assertEqual(_spoken("hola a todos", ["hola", "a", "todos"], 2), (7, 12))
+        self.assertEqual(_spoken("今日は晴れ", ["今日", "は", "晴れ"], 2), (3, 5))
+        self.assertEqual(_spoken("texto cambiado a mano del todo", ["hola", "todos"], 1), ())
+        self.assertEqual(_spoken("hola", ["hola"], -1), ())
+
+    def test_greek_uses_one_font_for_the_whole_word(self):
+        """Montserrat solo trae unas pocas letras griegas: «τίτλος» salía con la λ en otro tipo."""
+        from studio.compositor import _family
+        self.assertEqual(_family("Montserrat", "λτ"), "Inter")
+        self.assertEqual(_family("Montserrat", "Ωπ"), "Montserrat")
+        self.assertEqual(_family("Montserrat", ""), "Montserrat")
+        (a, _), (b, _) = (self.draw("Τίτλος", font=f) for f in ("Montserrat", "Inter"))
+        self.assertTrue(np.array_equal(a, b))
+
+    def test_bold_reaches_the_system_letters(self):
+        """El botón «negrita» no hacía nada en árabe ni en hindi con las letras que traen todos los grosores en un archivo."""
+        from PySide6.QtGui import QFontDatabase
+        for s, w in (("مرحبا", QFontDatabase.WritingSystem.Arabic), ("नमस्ते", QFontDatabase.WritingSystem.Devanagari)):
+            if not any(QFontDatabase.bold(f, e) for f in QFontDatabase.families(w) for e in QFontDatabase.styles(f)):
+                continue        # este equipo no tiene ninguna negrita para ese idioma
+            with self.subTest(s):
+                fina, gorda = (int(self.draw(s, bold=b)[0].sum()) for b in (False, True))
+                self.assertGreater(gorda, fina * 1.1)
 
 
 if __name__ == "__main__":

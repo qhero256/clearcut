@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QMenu, QScrollBar, QWidget
 from core.i18n import t
 from studio.compositor import SHAPES
 from studio.fx import TRANSITIONS
-from studio.style import MIME, C, clock, pix, plain
+from studio.style import MIME, C, clock, ltr, painted, pix, plain
 
 HEAD, RULER, GAP, EDGE = 104, 28, 4, 7
 
@@ -29,6 +29,7 @@ class Timeline(QWidget):
 
     def __init__(self, doc):
         super().__init__()
+        ltr(self)
         self.doc = doc
         self.pps, self.x0, self.y0 = 60.0, 0.0, 0
         self.op, self.hover, self.guide, self.drop = None, None, None, None
@@ -159,8 +160,8 @@ class Timeline(QWidget):
                         self.update(b.toRect().adjusted(-2, -2, 2, 2))
 
     # ── dibujo ───────────────────────────────────────────────────────────
-    def paintEvent(self, e):
-        p = QPainter(self)
+    @painted
+    def paintEvent(self, e, p):
         p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         W, H, zona = self.width(), self.height(), QRectF(e.rect())
         p.fillRect(e.rect(), QColor(C.panel))

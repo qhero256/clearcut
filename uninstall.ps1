@@ -46,6 +46,19 @@ $ccBien = & {
         }
     }
 
+    # Las claves de IA estan en el Administrador de credenciales: se borran con el mismo Python que las guardo, antes de quitarlo.
+    $py = Join-Path $datos 'venv\Scripts\python.exe'
+    $lista = Join-Path $ajustes 'settings.json'
+    if ((Test-Path -LiteralPath $py) -and (Test-Path -LiteralPath $lista)) {
+        & $py -c @'
+import contextlib, json, sys
+with contextlib.suppress(Exception):
+    import keyring
+    for n in json.load(open(sys.argv[1], encoding='utf-8')).get('ai_keys', []):
+        with contextlib.suppress(Exception):
+            keyring.delete_password('ClearCut', n)
+'@ $lista | Out-Null
+    }
     foreach ($d in 'app', 'app.nueva', 'app.vieja', 'venv', 'packs', 'models', 'bin', 'sonidos', 'python') { Borra (Join-Path $datos $d) }
     Borra (Join-Path $datos 'instalando.lock')
     Borra $ajustes

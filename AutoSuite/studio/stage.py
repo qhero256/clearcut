@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QSizePolicy, QSlider, QWidget
 from core.i18n import t
 from studio.compositor import Compositor, wide
 from studio.model import FORMATS, LIMITS
-from studio.style import MIME, C, Combo, btn, clock, label, plain, row
+from studio.style import MIME, C, Combo, btn, clock, label, ltr, painted, plain, row
 from studio.timeline import Timeline
 
 # Lo que tapan los botones de TikTok, Reels y Shorts en un video vertical (izq., arriba, der., abajo).
@@ -45,6 +45,7 @@ class Stage(QWidget):
 
     def __init__(self, doc, player):
         super().__init__()
+        ltr(self)
         self.doc, self.player = doc, player
         self.comp = Compositor(_Sizes(doc.media), 0)
         self.img, self.op, self.guides, self.safe, self.pick = None, None, [], False, None
@@ -132,8 +133,8 @@ class Stage(QWidget):
         return {k: m.map(QPointF(*v)) for k, v in out.items()}
 
     # ── dibujo ───────────────────────────────────────────────────────────
-    def paintEvent(self, _):
-        p = QPainter(self)
+    @painted
+    def paintEvent(self, _, p):
         p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         p.fillRect(self.rect(), QColor(C.stage))
         r = self.canvas()
@@ -455,6 +456,7 @@ class Transport(QWidget):
 
     def __init__(self, doc, player, stage):
         super().__init__()
+        ltr(self)
         self.doc, self.player, self.stage = doc, player, stage
         self.time = label("0:00.00", "")
         self.time.setFixedWidth(138)

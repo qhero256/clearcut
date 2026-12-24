@@ -241,6 +241,8 @@ class Subtitles(unittest.TestCase):
         self.assertTrue(all(len(x[2]) <= 32 and x[0] < x[1] for x in li))
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(li, li[1:])), "una línea pisa a la siguiente")
         self.assertEqual(sum(len(x[3]) for x in li), len(w))
+        li = subs.lines([[0, .5, "今日は"], [.5, 1, "晴れ。"], [1, 1.5, "行こう"]])
+        self.assertEqual([x[2] for x in li], ["今日は晴れ。", "行こう"], "el punto japonés también acaba la frase")
         self.assertTrue(subs.srt([[3661.5, 3662.0004, "Sí"]]).startswith("1\n01:01:01,500 --> 01:01:02,000\nSí"))
 
 

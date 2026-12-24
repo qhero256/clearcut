@@ -141,6 +141,7 @@ def main():
         time.sleep(2)
         exige(not (r := [p.name for p in tmp.iterdir() if "clearcut" in p.name.lower()]), f"quedan temporales: {r}")
         exige(registro() == reg, "cambió el registro de Windows")
+        exige("prueba-instalacion" not in claves(), "queda una clave de IA en el llavero")
 
     def abre():
         """La app de verdad. En Linux y Mac, con su lanzador."""
@@ -152,6 +153,16 @@ def main():
         time.sleep(5)
         exige(p.poll() is None, f"la app se cerró sola (código {p.returncode})")
         return p
+
+    def clave():
+        """Una clave de IA en el llavero de verdad. Solo en Windows: el de Mac y Linux depende de la carpeta personal, aquí de mentira."""
+        if WIN:
+            r = subprocess.run([str(py), "-c", "import sys; sys.path.insert(0, sys.argv[1]); from core import vault; "
+                                "sys.exit(not vault.save('prueba-instalacion', 'no-es-una-clave'))", str(programa)], env=env, stdin=subprocess.DEVNULL)
+            exige(r.returncode == 0 and "prueba-instalacion" in claves(), "no se guardó la clave en el llavero")
+
+    def claves():
+        return subprocess.run(["cmdkey", "/list"], capture_output=True, text=True, errors="replace").stdout if WIN else ""
 
     try:
         antes, reg = hay(), registro()
@@ -197,6 +208,7 @@ def main():
 
         di("quitar con la orden, con un video sin guardar")
         (ajustes / "recuperar.clearcut").write_text(VIDEO, encoding="utf-8")
+        clave()
         exige(orden("uninstall") == 0, "quitar")
         limpio(["ClearCut-sin-guardar-1.clearcut"])
         rescate = casa / "ClearCut-sin-guardar-1.clearcut"
@@ -210,6 +222,7 @@ def main():
             (datos / "recuperar.clearcut").unlink(missing_ok=True)
         exige(subprocess.run([str(py), str(programa / "main.py"), "--comprobar"], env=env, stdin=subprocess.DEVNULL).returncode == 0, "--comprobar")
         exige(acceso.exists(), "no se repuso el acceso directo")
+        clave()
         r = subprocess.run([str(py), "-c", DESDE_LA_APP, str(programa)], env=env, stdin=subprocess.DEVNULL, timeout=120)
         exige(r.returncode == 0, f"la app acabó con código {r.returncode}")
         limpio()

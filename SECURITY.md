@@ -20,11 +20,14 @@ problems are fixed before any new feature. Only the latest version receives fixe
 | A video, playlist or subtitle file | Go online, freeze the window or run something | Lists with internet addresses are refused; size limits; the text is drawn, never interpreted |
 | A ZIP with malicious names | Write outside its folder | The whole ZIP is refused |
 | A file with a strange name | Inject commands | No shell is used: every program receives its arguments as a list |
+| An AI you connect, or a text in your project written to fool it | Change more than you asked or read your files | It can only propose changes from a closed list, checked one by one, and nothing happens until you accept; it cannot name files outside the project's library |
+| Someone after your AI key | Read it from a file or have it sent elsewhere | It is kept in the system keychain, never in a file; it only travels over HTTPS to the service you chose, without following redirects |
 | Another user of the same computer | Plant a program or read your temporary files | Everything lives in your user folder, and temporary folders are private |
 
 ## Design rules
 
-- No administrator rights, ever. No accounts, statistics or telemetry: your video, voice and photos never leave the computer.
+- No administrator rights, ever. No accounts, statistics or telemetry: your video, voice and photos never leave the computer. The
+  only exception is «Edit with AI», and only if you connect one: the window says what is sent and to whom.
 - AI models are data (ONNX, CTranslate2), never `pickle`.
 - Every Monday, and on every change, the pinned dependencies are checked against the [OSV](https://osv.dev) vulnerability database.
 - Uninstalling deletes only what ClearCut created.

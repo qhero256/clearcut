@@ -33,7 +33,10 @@ A video editor for people who want to **publish**, not to study a manual:
 2. Press one button to remove the silences and another to clean the voice.
 3. Add a title and a song, and export.
 
-Everything happens **on your computer**: no account, no watermark, no time limit, and nothing is uploaded.
+Everything happens **on your computer**: no account, no watermark, no time limit, and nothing is uploaded. If you *choose* to
+[connect an AI](#-edit-with-the-ai-you-already-use), it gets a written description of the project, never the video itself.
+
+🌍 In 14 languages: English, Spanish, Portuguese, French, Italian, Indonesian, Filipino, Turkish, Greek, Japanese, Chinese, Hindi, Arabic and Persian.
 
 ## ⚡ Install ClearCut
 
@@ -82,7 +85,7 @@ ClearCut opens by itself when it finishes, and stays in your applications menu. 
 
 ### Option 2: download it
 
-1. **[⬇ Download ClearCut 5.0 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.0/ClearCut-5.0.zip)** and unzip it wherever you want to keep it.
+1. **[⬇ Download ClearCut 5.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1/ClearCut-5.1.zip)** and unzip it wherever you want to keep it.
 2. Open the file for your system:
 
 | System | Open | If it complains the first time |
@@ -130,6 +133,24 @@ Settings: the preview loses sharpness, but the final video comes out just as goo
 ### 🧰 Quick tools, without opening the editor
 
 <img src="docs/img/herramientas-en.jpg" width="900" alt="The Tools page: clean and cut, subtitles, split tracks, music length, looping video, resolution and photo size">
+
+### 💬 Edit with the AI you already use
+
+Connect **ChatGPT, Claude, Gemini, Perplexity, Kimi, Qwen, DeepSeek, Grok, Mistral** or any other of the 20 on the list, and ask in
+your own words: *«cut what I repeat, add a title at the start and zoom in on the important part»*.
+
+<img src="docs/img/ia-en.jpg" width="560" alt="Edit with AI: a request in plain words and the list of changes it proposes, each with its checkbox">
+
+- **You decide.** You see the list of changes before anything happens, untick what you do not like, and one <kbd>Ctrl</kbd>+<kbd>Z</kbd>
+  undoes them all.
+- **You know what is sent:** names, times, settings and texts of the project. A few small images too, only if you switch that on.
+  Never the video or the sound.
+- **Your key stays yours:** it is kept in your system's own keychain and only travels to the service you chose.
+- **No key?** Copy the request, paste it in the web page of any AI and bring back its answer. Or use **Ollama** or **LM Studio**, which run on
+  your own computer, free and offline.
+
+It is in **Assistants › Edit with AI**. The key is created on the website of each AI, and what you use is charged by that company
+(some give a free part). A chat subscription, such as ChatGPT Plus, usually does not include it.
 
 ### 🧠 AI modules, only if you want them
 
@@ -182,7 +203,7 @@ folder too.
 | A clip says «Not found» | The file was moved or renamed: right-click it in the library and replace it |
 | It closed suddenly | Open it again: it offers to recover the project (it saves itself every few seconds) |
 
-Something else? [Tell us here](https://github.com/qhero256/clearcut/issues). For a security problem, see [SECURITY.md](SECURITY.md).
+Something else? Press **Report a problem** at the bottom of the window, or [write to us here](https://qhero.net/contactanos/). For a security problem, see [SECURITY.md](SECURITY.md).
 
 > [!NOTE]
 > Every version is installed, opened, tested and removed automatically on Windows, macOS and Linux before it is published. Daily
@@ -190,7 +211,8 @@ Something else? [Tell us here](https://github.com/qhero256/clearcut/issues). For
 
 ## 🔒 Privacy, license and credits
 
-- **Privacy:** no accounts, no statistics, no telemetry. It only goes online to download what you ask for.
+- **Privacy:** no accounts, no statistics, no telemetry. It only goes online to download what you ask for and, if you
+  connect an AI, to talk to that service when you press the button.
 - **License:** [MIT](LICENSE) © 2026 [Qhero](https://qhero.net). You can use it for paid work; what you make with it is yours.
 - **Built with** Qt, FFmpeg, PyAV, DeepFilterNet and other free projects: the full list, with their licenses, is in
   [TERCEROS.md](TERCEROS.md).

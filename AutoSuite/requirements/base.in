@@ -6,3 +6,4 @@ soundfile==0.14.0
 sounddevice==0.5.6
 imageio-ffmpeg==0.8.2
 certifi==2026.11.20
+keyring==25.7.0

@@ -1,7 +1,7 @@
 """Quién hace ClearCut, con qué licencia y con qué piezas de otros. Lo enseña «Acerca de»."""
 
 NAME = "ClearCut"
-VERSION = "5.0"
+VERSION = "5.1"
 AUTHOR = "Qhero"
 SITE = "https://qhero.net"
 REPO = "https://github.com/qhero256/clearcut"
@@ -23,6 +23,9 @@ PARTS = [
     ("libxcb-cursor", "Abrir ventanas en Linux", "MIT", "https://xcb.freedesktop.org"),
     ("certifi", "Descargas seguras", "MPL-2.0", "https://github.com/certifi/python-certifi"),
     ("uv · Python", "Preparar el programa", "MIT o Apache-2.0, y PSF-2.0", "https://github.com/astral-sh/uv"),
+    ("keyring · jaraco · more-itertools", "Guardar la clave de la IA en el llavero del sistema", "MIT", "https://github.com/jaraco/keyring"),
+    ("cryptography · SecretStorage · jeepney · pywin32-ctypes", "Hablar con el llavero de Linux y de Windows",
+     "Apache-2.0 o BSD-3-Clause, y MIT", "https://cryptography.io"),
     ("DeepFilterNet 3", "Limpiar la voz", "MIT o Apache-2.0", "https://github.com/Rikorose/DeepFilterNet"),
     ("ONNX Runtime", "Motor de los módulos potentes", "MIT", "https://onnxruntime.ai"),
     ("NVIDIA CUDA · cuDNN", "Usar la tarjeta gráfica (solo si se instala)", "Licencia de NVIDIA", "https://docs.nvidia.com/cuda/eula/"),

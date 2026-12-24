@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Piezas de Qt que Linux no trae sin escritorio
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libdbus-1-3 libfontconfig1 libportaudio2
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libdbus-1-3 libfontconfig1 libportaudio2 fonts-noto-core fonts-noto-cjk
       - name: Primer arranque (Linux y Mac)
         if: runner.os != 'Windows'
         timeout-minutes: 15
@@ -60,6 +60,13 @@ jobs:
           for f in tests/test_*.py; do echo "::group::$f"; "$PY" "$f" || { mal=1; echo "::error::$f"; }; echo "::endgroup::"; done
           "$PY" tools/i18n_check.py || mal=1
           exit $mal
+      - name: Los demás idiomas (nada sin traducir, nada cortado)
+        if: always() && env.PY && contains(fromJSON('["ubuntu-latest","windows-latest","macos-latest"]'), matrix.os)
+        timeout-minutes: 20
+        env:
+          CC_LANG: todos
+        run: |
+          "$PY" tests/test_languages.py
       - name: Capturas con la ventana de verdad de este sistema
         if: always() && env.PY
         timeout-minutes: 5

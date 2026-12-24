@@ -1,13 +1,13 @@
 """
-Comprobador de traducción.  Uso:  python tools/i18n_check.py [--list]
+Comprobador de traducción.  Uso:  python tools/i18n_check.py [--list] [--sobran]
 Hace falta el Python del programa: ~/.local/share/ClearCut/venv/bin/python
 
-Recoge todo el texto que ve el usuario y dice qué falta en `core/lang_en.py` y qué sobra:
+Recoge todo el texto que ve el usuario y dice qué falta y qué sobra en cada `core/lang/<idioma>.json`:
   1. `t("…")`, los campos de los formularios y las tarjetas de ajustes (leyendo el código).
   2. Las tablas de datos: filtros, efectos, animaciones, plantillas, ayuda, licencias…
   3. Los avisos y errores de los motores. Los que llevan datos dentro («Exportando… 40 %») se
      guardan con `{}` en cada hueco, y los traduce `core.i18n.tp`.
-`tests/test_english.py` hace la prueba contraria: abre la app en inglés y busca español en pantalla.
+`tests/test_languages.py` hace la prueba contraria: abre la app en cada idioma y busca español en pantalla.
 """
 import ast
 import pathlib
@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 found: dict[str, set[str]] = {}
 
 FIELDS = {"num": (1, 7), "yes": (1, 3), "pick": (1, 4), "seg": (1, 4), "text": (1, 3), "file": (1, 3), "color": (1,)}
-AVISOS = {"progress", "prog", "report", "p", "say", "_tell", "avisa", "RuntimeError", "ValueError"}
+AVISOS = {"progress", "prog", "report", "p", "say", "_tell", "avisa", "RuntimeError", "ValueError", "BadKey", "Unread", "_fail"}
 
 
 def add(s, donde):
@@ -44,7 +44,7 @@ def literal(n):
 
 def code():
     for f in [ROOT / "main.py", *(ROOT / "studio").glob("*.py"), *(ROOT / "core").glob("*.py"), *(ROOT / "modules").rglob("*.py")]:
-        if f.name in ("lang_en.py", "i18n.py"):
+        if f.name == "i18n.py":
             continue
         for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if not isinstance(n, ast.Call):
@@ -72,7 +72,7 @@ def tables():
     from modules import power
     from modules.clearcut.config import PRESETS
     from modules.power import subs
-    from studio import (app, compositor, dialogs, fx, home, inspector, library, looks, presets, render, tasks, tools)
+    from studio import (app, assistant, compositor, dialogs, fx, home, inspector, library, looks, plan, presets, render, tasks, tools)
 
     def cols(nombre, filas, *idx):
         for x in filas:
@@ -103,6 +103,12 @@ def tables():
     for grupo, filas in tasks.CARDS:
         add(grupo, "CARDS")
         cols("CARDS", filas, 2, 3)
+    cols("PROPS", plan.PROPS.values(), 0)
+    for d in (*plan.CHOICES.values(), plan.GROUPS, plan.HELPERS):
+        for v in d.values():
+            add(v, "plan")
+    for par in assistant.IDEAS.items():
+        cols("IDEAS", [par], 0, 1)
     for d in power.QUALITY.values():
         cols("power.QUALITY", d.values(), 0)
     for _k, _on, nom, desc, campos, _off in tools.CHAIN:
@@ -120,20 +126,31 @@ def collect() -> dict:
     return found
 
 
+def huecos(s: str) -> list:
+    """Los `{}` de un texto. Una traducción puede cambiarlos de orden poniéndoles número: `{1} de {0}`."""
+    return sorted(re.sub(r"\{\d\}", "{}", x) for x in re.findall(r"\{\w*\}", s))
+
+
 if __name__ == "__main__":
-    from core.lang_en import EN
-    todo = collect()
-    faltan = [k for k in todo if k not in EN]
-    sobran = [k for k in EN if k not in todo]
-    # Los huecos tienen que ser los mismos en los dos idiomas: si no, `format` falla delante del usuario.
-    rotas = [k for k, v in EN.items() if sorted(re.findall(r"\{\w*\}", k)) != sorted(re.sub(r"\{\d\}", "{}", x) for x in re.findall(r"\{\w*\}", v))]
-    vacias = [k for k, v in EN.items() if not v.strip()]
-    if "--list" in sys.argv:
-        for k in faltan:
-            print(f"{', '.join(sorted(todo[k])):<24} {k!r}")
-    if "--sobran" in sys.argv:
-        print("\n".join(map(repr, sobran)))
-    print(f"textos={len(todo)} FALTAN={len(faltan)} SOBRAN={len(sobran)} HUECOS_ROTOS={len(rotas)} VACIAS={len(vacias)}")
-    for k in rotas:
-        print("  hueco distinto:", repr(k), "→", repr(EN[k]))
-    sys.exit(bool(faltan or rotas or vacias))
+    from core import i18n
+    todo, total, mal = collect(), {"FALTAN": 0, "SOBRAN": 0}, False
+    for cod in i18n.LANGUAGES:
+        if cod == "es":
+            continue
+        D = i18n.words(cod)
+        faltan, sobran = [k for k in todo if k not in D], [k for k in D if k not in todo]
+        # Los huecos tienen que ser los mismos en los dos idiomas: si no, `format` falla delante del usuario.
+        rotas = [k for k, v in D.items() if huecos(k) != huecos(v)]
+        vacias = [k for k, v in D.items() if not v.strip()]
+        total["FALTAN"] += len(faltan)
+        total["SOBRAN"] += len(sobran)
+        mal |= bool(faltan or sobran or rotas or vacias)
+        print(f"{cod:<4} textos={len(D)} faltan={len(faltan)} sobran={len(sobran)} huecos_rotos={len(rotas)} vacias={len(vacias)}")
+        for k in rotas:
+            print("  hueco distinto:", repr(k), "→", repr(D[k]))
+        if "--list" in sys.argv:
+            print("\n".join(f"  falta {', '.join(sorted(todo[k])):<24} {k!r}" for k in faltan))
+        if "--sobran" in sys.argv:
+            print("\n".join(f"  sobra {k!r}" for k in sobran))
+    print(f"textos={len(todo)} idiomas={len(i18n.LANGUAGES)} FALTAN={total['FALTAN']} SOBRAN={total['SOBRAN']}")
+    sys.exit(mal)

@@ -1,22 +1,45 @@
-"""Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py"""
+"""
+Abre la app entera en otro idioma: nada en español en pantalla y ningún texto cortado.
+
+    python tests/test_languages.py          en inglés
+    CC_LANG=ar python tests/test_languages.py       en el que se diga; `CC_LANG=todos`, los trece
+"""
+import os
 import re
+import subprocess
+import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 import base
+import numpy as np
 
-from PySide6.QtGui import QFontDatabase
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QFontDatabase, QImage
 from PySide6.QtWidgets import (QAbstractButton, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QTabBar,
-                               QTextEdit, QWidget)
+                               QTextEdit, QToolButton, QWidget)
 
 from core import i18n, performance, settings
-from core.lang_en import EN
 
-FALTAN = set()
+LANG = os.environ.get("CC_LANG", "en")
+if LANG == "todos":     # cada idioma, en su proceso: la app solo abre uno
+    def uno(x):
+        return x, subprocess.run([sys.executable, *sys.argv], env=os.environ | {"CC_LANG": x}, capture_output=True, encoding="utf-8", errors="replace")
+
+    mal = []
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as e:
+        for x, r in e.map(uno, [x for x in i18n.LANGUAGES if x != "es"]):
+            print(f"{i18n.LANGUAGES[x]} ({x}): {'MAL' if r.returncode else 'bien'}", flush=True)
+            if r.returncode:
+                mal.append(x)
+                print(r.stderr[-6000:], flush=True)
+    sys.exit(f"MAL EN: {mal}" if mal else 0)
+WORDS, FALTAN = i18n.words(LANG), set()
 
 
 class Apunta(dict):
-    """El diccionario inglés, que apunta lo que se le pide y no tiene."""
+    """Las traducciones, que apuntan lo que se les pide y no tienen."""
 
     def get(self, k, d=None):
         if k not in self and re.search(r"[^\W\d_]{2}", str(k)):
@@ -24,20 +47,23 @@ class Apunta(dict):
         return super().get(k, d)
 
 
-i18n._EN = Apunta(EN)
-settings.set("lang", "en")
+settings.set("lang", LANG)
 i18n.load_lang()
+i18n._words = Apunta(WORDS)
 base.look()
 
 from studio import app as A  # noqa: E402
 from studio import dialogs  # noqa: E402
 from studio.inspector import TABS  # noqa: E402
 from studio.library import PAGES  # noqa: E402
-from studio.style import Section  # noqa: E402
+from studio.style import Section, label  # noqa: E402
 from studio.tools import TOOLS  # noqa: E402
 
-ES = re.compile(r"[áéíóúñ¿¡]|\b(el|los|las|una?|del|con|para|por|que|se|tu|tus|cada|más|sin|solo|clips? de)\b| y ", re.I)
-DEJAR = {"Español", "Qhero", *EN.values(), *QFontDatabase.families()}      # en Mac hay una letra «Chalkboard SE»
+# Palabras que delatan al español. En los idiomas parecidos sobran (el portugués también dice «que» y «para»): ahí basta con
+# que no salga ningún texto que tenga traducción.
+ES = re.compile(r"[áéíóúñ¿¡]|\b(el|los|las|una?|del|con|para|por|que|se|tu|tus|cada|más|sin|solo|clips? de)\b| y ", re.I) \
+    if LANG in ("en", "tr", "el", "ja", "zh", "hi", "ar", "fa") else re.compile(r"[¿¡]|\b(los|las|del|más)\b", re.I)
+DEJAR = {"Qhero", *i18n.LANGUAGES.values(), *WORDS.values(), *QFontDatabase.families()}      # en Mac hay una letra «Chalkboard SE»
 
 
 def texts(w: QWidget):
@@ -59,7 +85,7 @@ def texts(w: QWidget):
             yield x, x.placeholderText()
 
 
-class English(unittest.TestCase):
+class Language(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.w = A.Window()
@@ -78,13 +104,15 @@ class English(unittest.TestCase):
         malos, cortos = set(), set()
         for x, s in texts(w):
             s = s.strip()
-            if s and s not in DEJAR and (EN.get(s, s) != s or ES.search(s)):
+            if s and s not in DEJAR and (WORDS.get(s, s) != s or ES.search(s)):
                 malos.add(s[:90])
         for x in w.findChildren(QWidget):
             if x.isVisible() and x.width() > 1 and isinstance(x, (QLabel, QPushButton)) and x.text() and not (isinstance(x, QLabel) and x.wordWrap()):
                 pide = x.fontMetrics().horizontalAdvance(re.sub(r"<[^>]+>", "", x.text()).split("\n")[0])
                 if pide > x.contentsRect().width() + 1 and "…" not in x.text():
                     cortos.add(f"{x.text()[:60]} ({pide} > {x.contentsRect().width()})")
+            if isinstance(x, QToolButton) and x.isVisible() and x.text() and x.sizeHint().width() > x.width():
+                cortos.add(f"{x.text()} ({x.sizeHint().width()} > {x.width()})")
         for x in w.findChildren(QScrollArea):
             if x.isVisible() and x.widget() and x.widget().width() > x.viewport().width():
                 cortos.add(f"panel de {x.viewport().width()} px con {x.widget().width()} px dentro")
@@ -149,6 +177,31 @@ class English(unittest.TestCase):
                 finally:
                     x.close()
 
+    def test_direction(self):
+        """En árabe y en persa la ventana se da la vuelta, pero el tiempo sigue yendo de izquierda a derecha."""
+        w = self.w
+        w.go("editor")
+        base.wait(100)
+        x = lambda q: q.mapTo(w, QPoint(0, 0)).x()  # noqa: E731
+        self.assertEqual(x(w.library) > x(w.inspector), LANG in i18n.RTL)
+        self.assertEqual(x(w.library.bar) > x(w.library.stack), LANG in i18n.RTL)
+        for q in (w.timeline, w.stage, w.transport):
+            self.assertEqual(q.layoutDirection(), Qt.LayoutDirection.LeftToRight, q)
+
+    def test_letters_are_whole(self):
+        """Con una letra que mide mal su altura, el hindi perdía los signos de encima. El 2 % es el borde suavizado."""
+        def ink(text, margin):
+            q = label(text, "title", True)
+            q.setStyleSheet("background:#000; color:#fff;")
+            q.setMargin(margin)
+            q.setFixedWidth(300 + 2 * margin)
+            q.resize(q.width(), q.heightForWidth(q.width()))
+            im = q.grab().toImage().convertToFormat(QImage.Format.Format_Grayscale8)
+            return int((np.frombuffer(im.constBits(), np.uint8).reshape(im.height(), -1)[:, :im.width()] > 90).sum())
+        for x in sorted(i18n.words(LANG).values(), key=len)[-300::15] or ["Ñandú, Ángel"]:
+            self.assertGreater(ink(x, 0), ink(x, 12) * .98, x)
+
+    @unittest.skipUnless(LANG == "en", "con el inglés basta")
     def test_messages(self):
         for es, en in (("Exportando… 40 %", "Exporting… 40 %"), ("({}/{}) foto.jpg".format(1, 3), "(1/3) foto.jpg"),
                        ("Trozo 2 de 5...", "Piece 2 of 5..."), ("ffmpeg error:\nuna\ndos", "ffmpeg error:\nuna\ndos"),
@@ -159,10 +212,10 @@ class English(unittest.TestCase):
 
 
     def test_zz_all_translated(self):
-        """Va la última: todo lo que las otras pidieron traducir tiene su inglés."""
+        """Va la última: todo lo que las otras pidieron traducir tiene su traducción."""
         self.maxDiff = None
         propios = {"503", "una\ndos", self.v, self.s, self.f, *QFontDatabase.families()}       # Mac descubre letras sobre la marcha
-        self.assertEqual(sorted(k[:80] for k in FALTAN if k not in propios | set(EN.values()) | DEJAR), [])
+        self.assertEqual(sorted(k[:80] for k in FALTAN if k not in propios | DEJAR), [])
 
 
 if __name__ == "__main__":

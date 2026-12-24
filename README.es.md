@@ -33,7 +33,10 @@ Un editor de video para quien quiere **publicar**, no estudiar un manual:
 2. Pulsa un botón para quitar los silencios y otro para limpiar la voz.
 3. Pon un título y una canción, y exporta.
 
-Todo se hace **en tu equipo**: sin cuenta, sin marca de agua, sin límite de tiempo y sin subir nada.
+Todo se hace **en tu equipo**: sin cuenta, sin marca de agua, sin límite de tiempo y sin subir nada. Si *tú quieres*
+[conectar una IA](#-edita-con-la-ia-que-ya-usas), recibe una descripción escrita del proyecto, nunca el video.
+
+🌍 En 14 idiomas: español, inglés, portugués, francés, italiano, indonesio, filipino, turco, griego, japonés, chino, hindi, árabe y persa.
 
 ## ⚡ Instalar ClearCut
 
@@ -82,7 +85,7 @@ Al terminar, ClearCut se abre solo y queda en tu menú de aplicaciones. 🎉
 
 ### Opción 2: descargarlo
 
-1. **[⬇ Descargar ClearCut 5.0 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.0/ClearCut-5.0.zip)** y descomprímelo donde lo quieras tener.
+1. **[⬇ Descargar ClearCut 5.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1/ClearCut-5.1.zip)** y descomprímelo donde lo quieras tener.
 2. Abre el archivo de tu sistema:
 
 | Sistema | Abre | Si protesta la primera vez |
@@ -130,6 +133,24 @@ Ajustes: la vista previa pierde nitidez, pero el video final sale igual de bien.
 ### 🧰 Herramientas rápidas, sin abrir el editor
 
 <img src="docs/img/herramientas-es.jpg" width="900" alt="La página Herramientas: limpiar y cortar, subtítulos, separar pistas, duración de la música, video en bucle, resolución y tamaño de fotos">
+
+### 💬 Edita con la IA que ya usas
+
+Conecta **ChatGPT, Claude, Gemini, Perplexity, Kimi, Qwen, DeepSeek, Grok, Mistral** o cualquier otra de las 20 de la lista, y pide con tus
+palabras: *«quita lo que repito, pon un título al empezar y acerca la imagen en lo importante»*.
+
+<img src="docs/img/ia-es.jpg" width="560" alt="Editar con IA: una petición con palabras y la lista de cambios que propone, cada uno con su casilla">
+
+- **Decides tú.** Ves la lista de cambios antes de que se haga ninguno, desmarcas lo que no te guste y un solo
+  <kbd>Ctrl</kbd>+<kbd>Z</kbd> los deshace todos.
+- **Sabes lo que se envía:** nombres, tiempos, ajustes y textos del proyecto. Unas pocas imágenes pequeñas, solo si lo activas. Nunca
+  el video ni el sonido.
+- **Tu clave es tuya:** se guarda en el llavero de tu sistema y solo viaja al servicio que elegiste.
+- **¿Sin clave?** Copia la petición, pégala en la página de cualquier IA y trae su respuesta. O usa **Ollama** o **LM Studio**, que corren
+  en tu propio equipo, gratis y sin internet.
+
+Está en **Ayudantes › Editar con IA**. La clave se crea en la web de cada IA, y lo que uses te lo cobra esa empresa (algunas dan una parte
+gratis). Una suscripción de chat, como ChatGPT Plus, normalmente no la incluye.
 
 ### 🧠 Módulos de IA, solo si los quieres
 
@@ -182,7 +203,7 @@ carpeta.
 | Un clip dice «No se encuentra» | El archivo se movió o cambió de nombre: clic derecho en la biblioteca y cámbialo |
 | Se cerró de golpe | Ábrelo otra vez: ofrece recuperar el proyecto (se guarda solo cada pocos segundos) |
 
-¿Otra cosa? [Cuéntalo aquí](https://github.com/qhero256/clearcut/issues). Si es un problema de seguridad, mira
+¿Otra cosa? Pulsa **Reportar un error**, abajo en la ventana, o [escríbenos aquí](https://qhero.net/contactanos/). Si es un problema de seguridad, mira
 [SECURITY.es.md](SECURITY.es.md).
 
 > [!NOTE]
@@ -191,7 +212,8 @@ carpeta.
 
 ## 🔒 Privacidad, licencia y créditos
 
-- **Privacidad:** sin cuentas, sin estadísticas, sin telemetría. Solo se conecta para descargar lo que pides.
+- **Privacidad:** sin cuentas, sin estadísticas, sin telemetría. Solo se conecta para descargar lo que pides y, si
+  conectas una IA, para hablar con ese servicio cuando pulsas el botón.
 - **Licencia:** [MIT](LICENSE) © 2026 [Qhero](https://qhero.net). Puedes usarlo en trabajos pagados; lo que hagas con él es tuyo.
 - **Hecho con** Qt, FFmpeg, PyAV, DeepFilterNet y otros proyectos libres: la lista completa, con sus licencias, está en
   [TERCEROS.md](TERCEROS.md).

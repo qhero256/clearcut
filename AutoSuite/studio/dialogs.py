@@ -17,7 +17,7 @@ from studio import forms
 from studio.forms import Dialog, Form, ask, group, pick, seg, yes
 from studio.jobs import free_name
 from studio.render import FORMATS, Export
-from studio.style import C, Segment, box, btn, clock, col, label, panel, row, scroll
+from studio.style import C, Combo, Segment, box, btn, clock, col, label, panel, row, scroll
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRAND = os.path.join(ROOT, "assets", "brand")
@@ -157,7 +157,7 @@ class ExportDialog(Dialog):
         partes = [clock(dur)]
         if video(v):
             k = v["height"] / min(p.width, p.height)
-            partes.append(f"{round(p.width * k / 2) * 2} × {round(p.height * k / 2) * 2}")
+            partes.append(f"\u2066{round(p.width * k / 2) * 2} × {round(p.height * k / 2) * 2}\u2069")    # en árabe se leería al revés
         mb = weight_mb(v, p.width, p.height, p.fps, dur)
         partes.append(t("unos {n} MB").format(n=f"{mb:.0f}") if mb < 1000 else t("unos {n} GB").format(n=f"{mb / 1000:.1f}"))
         nota, mal = " · ".join(partes), False
@@ -272,7 +272,8 @@ class DonateDialog(Dialog):
         b.clicked.connect(hazlo)
         b.setAccessibleName(f'{t("Copiar")} {name}')
         n = label(name)
-        n.setMinimumWidth(104 if len(name) > 8 else 52)
+        n.ensurePolished()
+        n.setMinimumWidth(max(104 if len(name) > 8 else 52, n.sizeHint().width()))
         return box(row(n, (v, 1), b, gap=10))
 
 
@@ -285,20 +286,25 @@ LEGAL = [
      "Qhero no responde de pérdidas de datos ni de daños por usarlo."),
     ("Tu contenido", "Lo que haces con ClearCut es tuyo. Tú respondes de tener permiso para usar los videos, la música, las imágenes y "
      "las voces que metas. Separar o quitar la música de una canción no te da derechos sobre ella."),
-    ("Marcas", "YouTube, TikTok, Instagram, WhatsApp, PayPal, Binance, NVIDIA, Windows, macOS y las demás marcas son de sus dueños. "
+    ("Marcas", "YouTube, TikTok, Instagram, WhatsApp, PayPal, Binance, NVIDIA, Windows, macOS, ChatGPT, Claude, Gemini y las demás marcas son de sus dueños. "
      "ClearCut no tiene relación con ellos ni está patrocinado por ellos."),
     ("Programas de otros", "ClearCut se apoya en los componentes de la pestaña «Componentes». Cada uno conserva su autor y su licencia, "
      "y se descarga de su página oficial. Qt se usa con licencia LGPL: puedes cambiarlo por tu propia versión."),
 ]
 PRIVACY = [
-    ("Todo se queda en tu equipo", "Tus videos, tu voz y tus proyectos se procesan en tu equipo. ClearCut no los sube a ningún sitio."),
+    ("Todo se queda en tu equipo", "Tus videos, tu voz y tus proyectos se procesan en tu equipo. ClearCut no los sube a ningún sitio. "
+     "La única excepción es «Editar con IA», y solo si tú la conectas."),
+    ("Si conectas una IA", "Al pulsar «Pedir a la IA» se envían al servicio que elegiste los nombres de tus archivos, los tiempos y ajustes de "
+     "los clips, los textos y los subtítulos y, solo si lo activas, unas pocas imágenes pequeñas. El video y el sonido no se envían nunca. "
+     "Van directos a ese servicio, con tu clave: Qhero no recibe nada. Lo que haga con ellos lo dicen sus propias condiciones. Con Ollama o "
+     "LM Studio nada sale de tu equipo."),
     ("Sin cuentas, anuncios ni seguimiento", "No pide registro, no mide lo que haces y no envía estadísticas."),
     ("Cuándo usa internet", "Para instalar sus componentes la primera vez (desde PyPI y GitHub) y para bajar los módulos de IA que tú pidas "
      "(desde GitHub y Hugging Face). Esos sitios ven tu dirección IP, como cualquier página que visitas. Cada archivo se comprueba "
      "antes de usarlo."),
     ("Enlaces y donaciones", "Se abren en tu navegador. ClearCut no ve ni guarda ningún dato de pago."),
-    ("Qué guarda", "Tus ajustes, la lista de proyectos recientes y una copia de recuperación, solo en tu equipo. Se borran desde "
-     "Ajustes › Desinstalar."),
+    ("Qué guarda", "Tus ajustes, la lista de proyectos recientes y una copia de recuperación, solo en tu equipo. Si conectas una IA, "
+     "su clave va al llavero de tu sistema. Todo se borra desde Ajustes › Desinstalar."),
 ]
 
 
@@ -362,6 +368,8 @@ KEYS = [
 ]
 HOW = [
     ("Hacer mi primer video", "Arrastra tus videos a la ventana: se ponen uno tras otro. Corta lo que sobre con S y Supr, y pulsa Exportar."),
+    ("Editar pidiéndolo con palabras", "Pulsa «Editar con IA» y escribe qué quieres. Antes de tocar nada verás la lista de cambios: quita la marca de "
+     "los que no te gusten. Con Ctrl+Z se deshacen todos a la vez."),
     ("Quitar los silencios de golpe", "Elige el clip y pulsa Ayudantes › Quitar silencios. ClearCut busca tu voz y une los trozos."),
     ("Que mi voz suene limpia", "Ayudantes › Limpiar la voz. Quita ruido de fondo y respiros e iguala el volumen. Puedes volver al sonido original."),
     ("Que la música baje cuando hablo", "Pon la música debajo y pulsa Ayudantes › Bajar la música al hablar."),
@@ -428,7 +436,7 @@ class PrefsDialog(Dialog):
         self.desc, self.pc = label("", "soft", True), label(t("Mirando tu equipo…"), "soft", True)
         self.engine = btn("…", "bolt", self.install)       # sin texto nacería con el tamaño de un icono, y así se quedaba
         self.engine.hide()
-        self.lang, self.theme = Segment(LANGUAGES, self.lang0), Segment({"oscuro": "Oscuro", "claro": "Claro"}, self.theme0)
+        self.lang, self.theme = Combo(LANGUAGES, self.lang0), Segment({"oscuro": "Oscuro", "claro": "Claro"}, self.theme0)
         self.used = label("", "soft", True)
         self.wipe = btn(t("Borrar lo descargado"), "trash", self.clean)
         self.link = QCheckBox(t("Tener ClearCut en el menú de aplicaciones"))

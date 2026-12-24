@@ -133,18 +133,16 @@ class Library(QWidget):
             b = QToolButton()
             b.setText(t(nom))
             b.setProperty("kind", "side")
-            b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
             b.setIcon(icon(ic, C.soft, C.accent))
             b.setCheckable(True)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
-            b.setFixedWidth(78)
             b.setIconSize(QSize(18, 18))
             b.clicked.connect(lambda _=0, k=k: self.show_page(k))
             self.group.addButton(b)
             self.buttons[k] = b
+        self._narrow(False)
         self.bar.setLayout(col(*self.buttons.values(), None, gap=2, margins=(0, 6, 0, 6)))
         self.bar.setMinimumHeight(26 * len(PAGES) + 12)
-        self.small = False
         lay = QHBoxLayout()
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
@@ -161,10 +159,15 @@ class Library(QWidget):
         """En una pantalla baja, el nombre va al lado del icono: debajo salía cortado y no se leía."""
         chica = self.height() < 44 * len(PAGES) + 12
         if chica != self.small:
-            self.small = chica
-            for b in self.buttons.values():
-                b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if chica else Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-                b.setFixedWidth(102 if chica else 78)
+            self._narrow(chica)
+
+    def _narrow(self, chica: bool):
+        self.small = chica
+        for b in self.buttons.values():
+            b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if chica else Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        ancho = max(102 if chica else 78, *(b.sizeHint().width() for b in self.buttons.values()))
+        for b in self.buttons.values():
+            b.setFixedWidth(ancho)
 
     def show_page(self, k: str):
         self.buttons[k].setChecked(True)

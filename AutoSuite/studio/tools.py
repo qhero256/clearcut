@@ -22,7 +22,7 @@ from studio.forms import FileBox, Form, color, file, group, num, pick, seg, yes
 from studio.jobs import free_name
 from studio.media import kind_of
 from studio.model import Clip, Project
-from studio.style import C, Segment, box, btn, clear, clock, col, icon, label, panel, plain, prop, row, scroll
+from studio.style import C, Segment, box, btn, clear, clock, col, icon, label, ltr, panel, plain, prop, row, scroll
 from studio.tasks import model_field, model_note, voice_ai_note, works_dir
 
 CURVES = {"-80/-80 -50/-42 -30/-24 0/-6": "Normal", "-90/-90 -40/-25 -20/-9 0/-3": "Fuerte"}
@@ -115,7 +115,7 @@ class Preview(QFrame):
         self.bar.sliderMoved.connect(self._seek)
         self.time = label("", "soft")
         self.ab = Segment({"after": "Resultado", "before": "Original"}, "after", self._which)
-        self.mandos = box(row(self.play, (self.bar, 1), self.time))
+        self.mandos = ltr(box(row(self.play, (self.bar, 1), self.time)))
         self.setLayout(col(self.screen, self.mandos, self.ab, gap=10, margins=(12, 12, 12, 12)))
         self.clear()
 
@@ -610,7 +610,7 @@ class Tools(QWidget):
             self.links[c.key] = b
         lista.addStretch(1)
         lado = panel(lista)
-        lado.setFixedWidth(228)
+        lado.setFixedWidth(max(228, max(b.sizeHint().width() for b in self.links.values()) + 22))      # en griego no cabían
         self.setLayout(row(lado, (self.stack, 1), gap=6))
 
     def open(self, key: str, path: str = ""):

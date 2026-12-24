@@ -8,11 +8,12 @@ import functools
 import math
 import re
 import threading
+import unicodedata
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QImage, QLinearGradient, QPainter, QPainterPath, QPen,
-                           QRadialGradient, QTransform)
+                           QRadialGradient, QRawFont, QTransform)
 
 from studio import fx
 from studio.fonts import VARIABLE
@@ -100,7 +101,7 @@ class Compositor:
             k = grande if c.fit == "cover" or grande < chico * 1.01 else chico
             w, h = w * k * s, h * k * s
         elif c.kind == "text":
-            im = text_image(*text_key(c, -1), round(min(W, H)), self.wide)
+            im = text_image(*text_key(c), round(min(W, H)), self.wide)
             w, h = im.width() / im.devicePixelRatio() * s, im.height() / im.devicePixelRatio() * s
         else:
             w, h = c.w * min(W, H) * s, c.h * min(W, H) * s
@@ -235,9 +236,9 @@ class Compositor:
 
     # ── texto ────────────────────────────────────────────────────────────
     def _text(self, c, rel, a, k) -> QImage:
-        activa = -1
+        activa = ()
         if c.words and c.word_color:
-            activa = next((i for i, (x, y, _) in enumerate(c.words) if x <= rel < y), -1)
+            activa = _spoken(c.text, [w[2] for w in c.words], next((i for i, (x, y, _) in enumerate(c.words) if x <= rel < y), -1))
         chars = -1
         if a["chars"] < 1:
             if a["by_word"]:
@@ -362,7 +363,7 @@ def wide(project) -> float:
     return project.width / min(project.width, project.height)
 
 
-def text_key(c, activa: int = -1, chars: int = -1) -> tuple:
+def text_key(c, activa: tuple = (), chars: int = -1) -> tuple:
     return tuple(getattr(c, k) for k in _TEXT), activa, chars
 
 
@@ -415,12 +416,22 @@ def _pieces(familia: str, m, texto: str) -> list:
     return [(m.horizontalAdvance(texto[:a]) if a else 0.0, s, e) for a, s, e in out if s]
 
 
+_OTHER = re.compile("[\u0590-\u1dff\u3040-\ud7ff\uf900-\ufdff\ufe70-\ufeff\uff66-\uff9f]")      # ninguna letra incluida las trae todas
+
+
+@functools.lru_cache(256)
+def _family(familia: str, griegas: str) -> str:
+    """Casi todas las letras traen solo unas pocas griegas (π, Ω…) y cada palabra saldría en dos tipos distintos: entonces, Inter."""
+    r = QRawFont.fromFont(QFont(familia, 20)) if griegas else None
+    return "Inter" if r and not all(r.supportsCharacter(ord(x)) for x in griegas) else familia
+
+
 def _font(c: dict, px: float) -> QFont:
     f = QFont(c["font"])
     f.setPixelSize(max(1, round(px)))
     if c["font"] in VARIABLE:       # sin fijar el eje, Montserrat sale en su peso mínimo (100)
         f.setVariableAxis(QFont.Tag("wght"), 700 if c["bold"] else 400)
-    elif c["bold"]:
+    if c["bold"] and (c["font"] not in VARIABLE or _OTHER.search(c["text"])):     # el eje no vale para la letra del sistema (árabe, hindi…)
         f.setWeight(QFont.Weight.Bold)
     f.setItalic(c["italic"])
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)     # misma forma a cualquier tamaño
@@ -429,35 +440,85 @@ def _font(c: dict, px: float) -> QFont:
     return f
 
 
+_CJK = "[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff66-\uff9f\U00020000-\U0003ffff]"
+# Dónde se puede partir una línea sin espacios: junto a una letra china o japonesa, pero ni tras «(» ni antes de «。» o una letra pequeña.
+_BREAK = re.compile(f"(?:(?<={_CJK})|(?<=[、。，．！？：；）」』】〕》〉])|(?={_CJK}))(?<=.)(?=.)(?<![(（「『【〔《〈])(?![)）」』】〕》〉、。，．！？!?：；:;…ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ])")
+
+
+def _spoken(text: str, words: list, n: int) -> tuple:
+    """(principio, fin) en el texto de la palabra `n`, la que suena; () si no suena ninguna."""
+    sitios = [x.span() for x in re.finditer(r"\S+", text)]
+    if n < 0 or len(sitios) == len(words):
+        return sitios[n] if n >= 0 else ()
+    i = 0
+    for w in words[:n + 1]:     # en chino y en japonés las palabras van pegadas: se buscan una tras otra
+        a = text.find(w, i)
+        if a < 0:
+            return ()
+        i = a + len(w)
+    return a, i
+
+
+def _line(li: list) -> str:
+    return "".join(x[0] + x[2] for x in li).removesuffix(" ")
+
+
+def _right_to_left(s: str, base: bool = False) -> bool:
+    """¿Se lee de derecha a izquierda? Lo dice su primera letra; sin letras (una cifra, un guion), `base`."""
+    return next((x in ("R", "AL") for x in map(unicodedata.bidirectional, s) if x in ("L", "R", "AL")), base)
+
+
+def _visual(li: list, rtl: bool) -> list:
+    """
+    [(palabra, ¿al revés?, marca)] como se ven, de izquierda a derecha: en árabe la primera palabra de la línea va a la derecha.
+    La `marca`, invisible, pone la coma de «2025،» en su lado: suelta, una cifra o una palabra de otra lengua no sabe de qué lengua es la línea.
+    """
+    grupos, antes = [], rtl
+    for x in li:
+        antes = _right_to_left(x[0], antes)
+        if not grupos or grupos[-1][0] != antes:
+            grupos.append((antes, []))
+        grupos[-1][1].append(x)
+    def marca(w, base):
+        return "" if _right_to_left(w) == base else "\u200f" if base else "\u200e"
+    return [(x, r, marca(x[0], rtl if len(g) == 1 else r)) for r, g in (reversed(grupos) if rtl else grupos) for x in (reversed(g) if r else g)]
+
+
 REF = 1080      # el texto se mide siempre a este tamaño y luego se escala: las líneas se parten igual al ver y al exportar
 
 
-def _draw_text(key: tuple, activa: int, chars: int, corto: int, wide: float = 16 / 9) -> QImage:
+def _draw_text(key: tuple, activa: tuple, chars: int, corto: int, wide: float = 16 / 9) -> QImage:
     c = dict(zip(_TEXT, key))
     c["text"] = re.sub(r"[^\S\n]", " ", c["text"])       # los espacios «duros» de lo pegado también parten la línea
+    c["font"] = _family(c["font"], "".join(sorted(set(re.findall("[\u0370-\u03ff\u1f00-\u1fff]", c["text"])))))
     px, ancho = max(4.0, c["size"] * REF), c["wrap"] * REF * wide if c["wrap"] < 2 else 1e9
     f = _font(c, px)
+    piezas = {x for w in c["text"].split() for x in _BREAK.split(w)}
     if c["wrap"] < 2:       # una palabra más ancha que el cuadro no se puede partir: se achica la letra
-        larga = max(map(QFontMetricsF(f).horizontalAdvance, c["text"].split() or [""]))
+        larga = max(map(QFontMetricsF(f).horizontalAdvance, piezas or [""]))
         sobra = (larga + 2 * px * (c["stroke"] + (c["box_pad"] if c["box_color"] else 0))) / (REF * wide * .98)
         if sobra > 1:
             px /= sobra
             f = _font(c, px)
     m = QFontMetricsF(f)
+    mide = functools.lru_cache(None)(m.horizontalAdvance)
     # partir en líneas sin perder la posición de cada letra (para «escribir» y resaltar palabras)
-    lineas, pos, n_pal = [], 0, 0
+    lineas, pos = [], 0
     for parrafo in (c["text"] or " ").split("\n"):
-        actual = []
+        actual, rtl, suma = [], _right_to_left(parrafo), 0.0
         for w in parrafo.split(" "):
-            prueba = " ".join([x[0] for x in actual] + [w])
-            if actual and m.horizontalAdvance(prueba) > ancho:
-                lineas.append(actual)
-                actual = []
-            actual.append((w, pos, n_pal))
-            pos += len(w) + 1
-            n_pal += bool(w)
-        lineas.append(actual)
-    anchos = [m.horizontalAdvance(" ".join(x[0] for x in li)) for li in lineas]
+            trozos = _BREAK.split(w)
+            for i, s in enumerate(trozos):
+                x = (s, pos, " " if i == len(trozos) - 1 else "")
+                suma += mide(s + x[2])      # medir la línea entera es lento: solo cuando ya casi no cabe
+                if actual and suma > ancho * .9 and m.horizontalAdvance(_line([*actual, x])) > ancho:
+                    lineas.append((actual, rtl))
+                    actual, suma = [], mide(s + x[2])
+                actual.append(x)
+                pos += len(s)
+            pos += 1
+        lineas.append((actual, rtl))
+    anchos = [m.horizontalAdvance(_line(li)) for li, _ in lineas]
     alto = m.height() * c["line_gap"]
     borde = c["stroke"] * px
     caja = c["box_pad"] * px if c["box_color"] else 0
@@ -472,17 +533,19 @@ def _draw_text(key: tuple, activa: int, chars: int, corto: int, wide: float = 16
         normal, viva, emojis = QPainterPath(), QPainterPath(), []
         normal.setFillRule(Qt.FillRule.WindingFill)
         viva.setFillRule(Qt.FillRule.WindingFill)
-        for i, li in enumerate(lineas):
+        for i, (li, rtl) in enumerate(lineas):
             x = marg + {"left": 0, "right": max(anchos) - anchos[i]}.get(c["align"], (max(anchos) - anchos[i]) / 2)
             y = marg + i * alto + m.ascent()
-            for j, (w, p0, idx) in enumerate(li):
+            for j, ((w, p0, sep), reves, marca) in enumerate(_visual(li, rtl)):
                 ver = w if chars < 0 else w[:max(0, chars - p0)]
+                falta = m.horizontalAdvance(w) - m.horizontalAdvance(ver) if reves and ver != w else 0      # se escribe desde la derecha
                 for d, s, emoji in _pieces(c["font"], m, ver):
+                    d += falta
                     if emoji:
                         emojis.append((QPointF(x + d, y), s))
                     else:
-                        (viva if idx == activa and w else normal).addText(QPointF(x + d, y), f, s)
-                x += m.horizontalAdvance(w + (" " if j < len(li) - 1 else ""))
+                        (viva if activa and activa[0] <= p0 < activa[1] else normal).addText(QPointF(x + d, y), f, marca + s)
+                x += m.horizontalAdvance(w + (sep if j < len(li) - 1 else ""))
         if c["box_color"] and (chars < 0 or chars):
             b = QPainterPath()
             r = QRectF(marg - caja, marg - caja * .7, max(anchos) + 2 * caja, Ht - 2 * marg + 1.4 * caja)

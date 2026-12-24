@@ -9,9 +9,9 @@ from unittest import mock
 
 import base
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDropEvent, QKeyEvent, QMouseEvent
+from PySide6.QtGui import QDropEvent, QIcon, QKeyEvent, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMenu, QPushButton, QScrollArea, QWidget
+from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QScrollArea, QWidget
 
 from core import settings
 from studio import app as A
@@ -323,7 +323,7 @@ class Window(unittest.TestCase):
         self.assertEqual([round(c.start) for c in self.d.project.main.clips], [0, 2, 4])
 
     def test_tools_fit_in_a_small_screen(self):
-        """A 1024 px los ajustes de «Limpiar y cortar» quedaban tapados por la derecha (en inglés lo mira test_english)."""
+        """A 1024 px los ajustes de «Limpiar y cortar» quedaban tapados por la derecha (en los demás idiomas lo mira test_languages)."""
         self.w.resize(1024, 700)
         self.w.go("herramientas")
         for k, p in self.w.tools.pages.items():
@@ -648,6 +648,35 @@ class Window(unittest.TestCase):
         self.d.undo()
         self.assertEqual([c.speed for c in self.d.project.main.clips], [1, 1])
 
+    def test_arrows_follow_the_eye(self):
+        """En árabe y persa la primera ficha está a la derecha: la flecha izquierda va a la siguiente."""
+        for lado, tecla in ((Qt.LayoutDirection.LeftToRight, Qt.Key.Key_Right), (Qt.LayoutDirection.RightToLeft, Qt.Key.Key_Left)):
+            w = style.Tiles()
+            w.setLayoutDirection(lado)
+            w.set_items([{"key": k, "label": k} for k in "abc"])
+            w.resize(400, 200)
+            w.over = 0
+            QTest.keyClick(w, tecla)
+            self.assertEqual(w.over, 1)
+
+    def test_uninstall_says_if_a_key_stays(self):
+        with mock.patch.object(A.forms, "ask", return_value=False) as pregunta, mock.patch.object(A.uninstall, "remove_when_closed") as quita, \
+                mock.patch.object(A.shortcut, "remove"):
+            self.w._erased(False)
+            self.assertEqual((pregunta.call_count, quita.call_count, self.w.isVisible()), (1, 0, True))
+            self.w._erased(True)
+            self.assertEqual((pregunta.call_count, quita.call_count, self.w.isVisible()), (1, 1, False))
+
+    def test_a_failure_while_drawing_does_not_close_the_app(self):
+        """El pincel se quedaba abierto y Qt cerraba ClearCut de golpe, con el trabajo sin guardar."""
+        w = style.Tiles()
+        w.set_items([{"key": "a", "label": "A", "image": "esto no es una imagen"}])
+        w.resize(300, 200)
+        with self.assertRaises(AttributeError):
+            w.grab()
+        w.set_items([{"key": "a", "label": "A"}])
+        self.assertFalse(w.grab().isNull())
+
     def test_colours_can_be_read(self):
         """Texto y avisos con contraste de 4,5 o más sobre los fondos de los dos temas (WCAG AA)."""
         def luz(h):
@@ -661,6 +690,31 @@ class Window(unittest.TestCase):
                     for fondo in ("bg", "panel", "raised"):
                         a, b = sorted((luz(getattr(style.C, frente)), luz(getattr(style.C, fondo))), reverse=True)
                         self.assertGreaterEqual((a + .05) / (b + .05), 4.5, f"{tema}: {frente} sobre {fondo}")
+        finally:
+            style.apply(base.app, "oscuro")
+
+    def test_a_box_is_seen_ticked_or_not(self):
+        """En oscuro, la casilla sin marcar no se distinguía del fondo; ha de verse, y distinta de la marcada."""
+        def luz(c):
+            v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in (c.redF(), c.greenF(), c.blueF())]
+            return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+        try:
+            for tema in ("oscuro", "claro"):
+                style.apply(base.app, tema)
+                vistas = []
+                for si in (False, True):
+                    c = QCheckBox()
+                    c.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                    c.setChecked(si)
+                    c.resize(40, 40)
+                    im = c.grab().toImage()
+                    fondo = luz(im.pixelColor(im.width() - 2, 2))
+                    tonos = [luz(im.pixelColor(x, y)) for x in range(im.width()) for y in range(im.height())]
+                    vistas.append(sorted(tonos))
+                    lejos = max((max(x, fondo) + .05) / (min(x, fondo) + .05) for x in tonos)
+                    self.assertGreaterEqual(lejos, 3, f"{tema}: casilla {'marcada' if si else 'sin marcar'}")
+                self.assertGreater(sum(abs(a - b) for a, b in zip(*vistas)), 20, tema)
+                self.assertFalse(QIcon(f"clearcut:check-{tema}.svg").pixmap(14, 14).isNull(), tema)
         finally:
             style.apply(base.app, "oscuro")
 

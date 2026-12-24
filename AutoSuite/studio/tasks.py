@@ -23,6 +23,9 @@ from studio.model import Clip, _ids
 from studio.style import clock
 
 CARDS = [
+    ("Con palabras", [
+        ("asistente", "magic", "Editar con IA", "Pide lo que quieras a ChatGPT, Claude, Gemini u otra. Ves los cambios antes de hacerlos."),
+    ]),
     ("Voz y sonido", [
         ("limpiar", "mic", "Limpiar la voz", "Quita ruido, eco y respiraciones y deja el volumen parejo."),
         ("silencios", "silence", "Quitar silencios", "Corta las pausas y junta lo que hablas."),
@@ -157,6 +160,7 @@ class Tasks(QObject):
     def __init__(self, window, doc, jobs, player, library):
         super().__init__(window)
         self.win, self.doc, self.jobs, self.player, self.library = window, doc, jobs, player, library
+        self.said = (0, [])         # lo hablado con la IA, y en qué proyecto
 
     def run(self, key: str):
         getattr(self, "do_" + key)()
@@ -191,6 +195,17 @@ class Tasks(QObject):
         def oye(cs):
             return [c for c in cs if c.sounds and not self.doc.project.track_of(c).muted]
         return (oye(self.doc.clips()) or oye(self.doc.project.main.clips) or oye(self.doc.project.clips()))
+
+    # ── con palabras ─────────────────────────────────────────────────────
+    def do_asistente(self):
+        from studio.assistant import open_assistant
+        if not (self.doc.project.media or self.doc.project.clips()):
+            return self.say(t("Primero añade un video: la IA trabaja con lo que haya en el proyecto."), True)
+        self.player.pause()
+        if self.said[0] != self.doc.opened:
+            self.said = self.doc.opened, []
+        for k in open_assistant(self.win, self.doc, self.said[1]):
+            self.run(k)
 
     # ── voz ──────────────────────────────────────────────────────────────
     def do_limpiar(self):

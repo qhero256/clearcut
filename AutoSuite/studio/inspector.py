@@ -18,7 +18,7 @@ from studio.fx import ANIMS, LOOPS, TEXT_ONLY, TRANSITIONS
 from studio.looks import EFFECTS, FILTERS
 from studio.model import FORMATS, Clip
 from studio.presets import home
-from studio.style import C, ColorBtn, Combo, Section, Segment, Slider, Toggle, btn, clock, col, icon, label, plain, row, scroll
+from studio.style import C, ColorBtn, Combo, Section, Segment, Slider, Toggle, btn, clock, col, icon, label, ltr, plain, row, scroll
 
 EASE_NAMES = {"suave": "Suave", "lineal": "Constante", "entrada": "Arranca despacio", "salida": "Frena al llegar",
               "salto": "De golpe"}
@@ -536,10 +536,11 @@ class Inspector(QWidget):
         for k, ic, tip in (("bold", "B", t("Negrita")), ("italic", "I", t("Cursiva"))):
             b = btn(ic, "", lambda k=k: self._set(k, est[k].isChecked()), tip=tip, check=True)
             b.setStyleSheet("font-weight:800;" if k == "bold" else "font-style:italic;")
-            b.setFixedWidth(40)
+            b.setFixedWidth(36)
             est[k] = b
         self.links[self.now].append(lambda c: c and [est[k].setChecked(getattr(c, k)) for k in est])
         al = Segment({"left": "Izquierda", "center": "Centro", "right": "Derecha"}, on=lambda v: self._set("align", v))
+        ltr(al)     # «izquierda» va a la izquierda también en árabe
         for b in al.b.values():
             b.setStyleSheet("padding:5px 4px;")
         self.links[self.now].append(lambda c: c and al.set(c.align))

@@ -12,7 +12,7 @@ SR = 16000
 # Los que Whisper entiende mejor; "" = que lo adivine.
 LANGS = {"": "Detectar solo", "es": "Español", "en": "Inglés", "pt": "Portugués", "fr": "Francés", "it": "Italiano",
          "de": "Alemán", "ca": "Catalán", "ru": "Ruso", "ja": "Japonés", "ko": "Coreano", "zh": "Chino",
-         "ar": "Árabe", "hi": "Hindi"}
+         "ar": "Árabe", "hi": "Hindi", "id": "Indonesio", "tl": "Filipino", "tr": "Turco", "el": "Griego", "fa": "Persa"}
 
 
 def lines(words, max_chars: int = 32, max_sec: float = 4.0, pause: float = .6) -> list:
@@ -32,7 +32,7 @@ def lines(words, max_chars: int = 32, max_sec: float = 4.0, pause: float = .6) -
             largo = len("".join(x[2] for x in cur).strip()) + len(w[2].rstrip())
             fin = cur[-1][2].rstrip()
             if (w[0] - cur[-1][1] > pause or largo > max_chars or w[1] - cur[0][0] > max_sec
-                    or fin.endswith((".", "?", "!", "…")) or fin.endswith((",", ";", ":")) and largo > max_chars * .6):
+                    or fin.endswith((".", "?", "!", "…", "。", "？", "！", "؟", "।")) or fin.endswith((",", ";", ":", "、", "，", "،", "؛")) and largo > max_chars * .6):
                 cierra()
         cur.append(list(w))
     cierra()

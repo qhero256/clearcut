@@ -20,11 +20,14 @@ que se confirme se arregla antes que cualquier novedad. Solo recibe arreglos la 
 | Un video, una lista o unos subtítulos | Salir a internet, congelar la ventana o ejecutar algo | Las listas con direcciones de internet se rechazan; hay límites de tamaño; el texto se dibuja, nunca se interpreta |
 | Un ZIP con nombres tramposos | Escribir fuera de su carpeta | Se rechaza el ZIP entero |
 | Un archivo con un nombre raro | Colar órdenes | No se usa ninguna consola: cada programa recibe sus datos como una lista |
+| Una IA que conectes, o un texto de tu proyecto escrito para engañarla | Cambiar más de lo que pediste o leer tus archivos | Solo puede proponer cambios de una lista cerrada, revisados uno a uno, y no se hace nada hasta que aceptas; no puede nombrar archivos de fuera de la biblioteca del proyecto |
+| Quien busque tu clave de la IA | Leerla de un archivo o hacer que se envíe a otro sitio | Se guarda en el llavero del sistema, nunca en un archivo; solo viaja por HTTPS al servicio que elegiste, sin seguir desvíos |
 | Otra persona con cuenta en el mismo equipo | Plantar un programa o leer tus temporales | Todo vive en tu carpeta de usuario, y las carpetas temporales son privadas |
 
 ## Reglas de diseño
 
 - Nunca pide permisos de administrador. Sin cuentas, estadísticas ni telemetría: tu video, tu voz y tus fotos no salen del equipo.
+  La única excepción es «Editar con IA», y solo si conectas una: la ventana dice qué se envía y a quién.
 - Los modelos de IA son datos (ONNX, CTranslate2), nunca `pickle`.
 - Cada lunes, y con cada cambio, las dependencias fijadas se comparan con la base de fallos conocidos [OSV](https://osv.dev).
 - Desinstalar borra solo lo que creó ClearCut.

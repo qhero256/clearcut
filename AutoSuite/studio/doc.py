@@ -179,6 +179,10 @@ class Document(QObject):
         self.selection.emit()
         self.renamed.emit()
 
+    def rollback(self):
+        """Algo falló a mitad de un cambio: el proyecto vuelve a como estaba antes de empezarlo."""
+        self._restore(self.history._top())
+
     def undo(self):
         self.flush.emit()
         self._restore(self.history.undo())

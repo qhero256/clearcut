@@ -15,7 +15,8 @@ sys.dont_write_bytecode = True
 TMP = tempfile.mkdtemp(prefix="cc-prueba-", dir="/dev/shm" if os.path.isdir("/dev/shm") and "TMPDIR" not in os.environ else None)
 atexit.register(shutil.rmtree, TMP, ignore_errors=True)
 os.environ.update(XDG_CONFIG_HOME=os.path.join(TMP, "cfg"), APPDATA=os.path.join(TMP, "cfg"),
-                  CLEARCUT_DATA=os.path.join(TMP, "datos"))
+                  CLEARCUT_DATA=os.path.join(TMP, "datos"),
+                  PYTHON_KEYRING_BACKEND="keyring.backends.fail.Keyring")      # el llavero del equipo no se toca
 if sys.platform == "darwin":        # en Mac los ajustes salen de la carpeta personal
     os.environ["HOME"] = TMP
 for d in ("cfg", "datos"):
@@ -30,7 +31,7 @@ else:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 from core import i18n, settings  # noqa: E402
-settings.set("lang", "es")      # las pruebas buscan los textos en español, esté como esté el equipo (test_english pone el suyo)
+settings.set("lang", "es")      # las pruebas buscan los textos en español, esté como esté el equipo (test_languages pone el suyo)
 i18n.load_lang()
 
 import numpy as np  # noqa: E402

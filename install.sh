@@ -8,8 +8,8 @@
 # contraseña ni toca el sistema. Todo corre desde main, al final: si la descarga de este guion se corta, no hace nada.
 set -eu
 
-VERSION=5.0
-SUMA=0b6cf1b422fb2687cd584afa7f649f6ff1ba09637c295b9446cd2955ae74c1a1
+VERSION=5.1
+SUMA=PENDIENTE
 URL=https://github.com/qhero256/clearcut/releases/download/v$VERSION/ClearCut-$VERSION.tar.gz
 
 di() { case "${LC_ALL:-${LC_MESSAGES:-${LANG:-es}}}" in es*|C*|POSIX) printf '\n  %s\n' "$1" ;; *) printf '\n  %s\n' "$2" ;; esac; }

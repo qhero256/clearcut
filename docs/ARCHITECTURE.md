@@ -69,6 +69,16 @@ cancela o falla, se borra la carpeta y no queda nada a medias.
   1.26.0, la última que sirve para tarjetas de hace unos años.
 - `core/performance.py` elige el nivel (Ligero / Equilibrado / Potente). Nunca propone «Potente» solo.
 
+## Editar con una IA de fuera (`modules/llm.py`, `studio/plan.py`, `studio/assistant.py`)
+
+- **`llm.SERVICES`**: el catálogo. Casi todos hablan como ChatGPT (`/models` y `/chat/completions`); Claude tiene lo suyo y Perplexity va por
+  `/orchestrator/v1`. Se manda solo el modelo y los mensajes: cada servicio rechaza ajustes distintos. Uno nuevo es una línea.
+- **`plan.py` es la frontera.** `request` describe el proyecto con texto; `read` convierte la respuesta en cambios de una lista cerrada y
+  descarta lo que no encaja; `describe` los cuenta en palabras; `apply` los hace con un solo deshacer.
+- La IA da los tiempos sobre la línea **como estaba**; `apply` corta de atrás adelante y corrige lo demás.
+- La IA no oye: para lo que depende del sonido (silencios, voz, subtítulos) solo puede pedir que se abra el ayudante.
+- **Sin clave** (`by_hand`): la misma petición se copia y se pega en la página de cualquier IA.
+
 ## Primer arranque
 
 `ClearCut.sh/.command/.bat` → si no hay entorno, bajan **uv** (suma fijada) y con él un Python propio en la carpeta de
@@ -296,6 +306,15 @@ renombra: un apagón no lo deja a medias.
 
 ## Idiomas
 
-Las claves de `core/lang_en.py` son el texto español. `t("…")` traduce textos fijos y `tp(aviso)` los avisos de los motores,
+Catorce, un archivo por idioma: `core/lang/<código>.json`, `{texto español: traducción}`. Solo se carga el elegido
+(`core/i18n.py`; la primera vez, el del sistema). `t("…")` traduce textos fijos y `tp(aviso)` los avisos de los motores,
 que llevan datos dentro (claves con `{}`). Si falta una traducción sale el español. `tools/i18n_check.py` recorre el código y
-las tablas (`tables()`) y falla si falta o sobra alguna.
+las tablas (`tables()`) y falla si falta o sobra alguna, o si un `{hueco}` no coincide, en cualquier idioma.
+`CC_LANG=todos python tests/test_languages.py` abre la app en cada uno y busca textos sin traducir o cortados.
+
+- **Añadir un idioma:** su línea en `LANGUAGES` (`i18n.py`) y en `REGION` (`style.py`), y su `.json`. Si usa letras que Inter no trae,
+  qué letra del sistema se prefiere va en `style.LETTERS`.
+- **De derecha a izquierda** (`i18n.RTL`: árabe y persa): Qt voltea la ventana. Lo que va por tiempo o por números (línea de tiempo,
+  visor, reproductor, barras) se marca con `style.ltr()`; lo que se dibuja a mano mira `layoutDirection()`.
+- **Títulos** (`compositor._draw_text`): se dibujan palabra a palabra, así que el orden de lectura lo pone `_visual`; el chino y el
+  japonés, sin espacios, se parten con `_BREAK`; y si la letra elegida no trae todas las griegas del texto, va entero en Inter.

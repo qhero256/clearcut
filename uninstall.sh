@@ -39,6 +39,14 @@ main() {
         di "Tenías un video sin guardar. Queda aquí: $g" "You had an unsaved video. It is here: $g"
     done
 
+    # Las claves de IA están en el llavero del sistema: se borran con el mismo Python que las guardó, antes de quitarlo.
+    if [ -x "$datos/venv/bin/python" ] && [ -f "$ajustes/settings.json" ]; then
+        "$datos/venv/bin/python" -c '
+import contextlib, json, sys, keyring
+for n in json.load(open(sys.argv[1], encoding="utf-8")).get("ai_keys", []):
+    with contextlib.suppress(Exception):
+        keyring.delete_password("ClearCut", n)' "$ajustes/settings.json" >/dev/null 2>&1 || true
+    fi
     for d in app app.nueva app.vieja venv packs models bin sonidos python; do rm -rf "${datos:?}/$d"; done
     rm -f "$datos/instalando.lock"
     rmdir "$datos/.preparando" 2>/dev/null || true

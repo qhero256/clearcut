@@ -1,5 +1,25 @@
 # Historial de cambios
 
+## v5.1 — 2026-12-24
+
+**Edita pidiéndolo con palabras.** Conecta la IA que ya usas (ChatGPT, Claude, Gemini, Perplexity, Kimi, Qwen, DeepSeek, Grok, Mistral y
+otras: 20 en la lista, o cualquiera que hable como ChatGPT) y dile qué quieres: cortar, ordenar, títulos, zooms, transiciones, color, traducir
+subtítulos… Ves la lista de cambios antes de que se haga ninguno, y un solo Ctrl+Z los deshace.
+- La clave se guarda en el llavero de tu sistema. La ventana dice qué se envía y a quién; el video y el sonido, nunca.
+- También sin clave (copiar y pegar en la página de cualquier IA) o sin internet (Ollama y LM Studio).
+
+**En 14 idiomas**: español, inglés, portugués, francés, italiano, indonesio, filipino, turco, griego, japonés, chino, hindi, árabe y persa,
+estos dos de derecha a izquierda. La primera vez se abre en el de tu equipo.
+
+**Botón «Reportar un error»**, siempre a la vista, abajo en la ventana.
+
+**Corregido**
+- Un fallo al dibujar podía cerrar la app de golpe; ahora se anota y la ventana sigue.
+- Títulos en árabe y persa con las palabras al revés, en chino y japonés diminutos y en una sola línea, y en griego con dos tipos de letra.
+- «Negrita» no hacía nada en árabe ni en hindi.
+- En el tema oscuro, las casillas sin marcar casi no se veían.
+- Nombres largos cortados en la lista de Herramientas y en la barra de la biblioteca.
+
 ## v5.0 — 2026-12-22
 
 **ClearCut pasa a ser un editor de video completo.** Interfaz nueva hecha con Qt 6 (`studio/`); la de CustomTkinter se retira.

@@ -1,5 +1,6 @@
 """Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py"""
 import hashlib
+import json
 import os
 import plistlib
 import re
@@ -44,7 +45,8 @@ class Core(unittest.TestCase):
         self.assertFalse(donations.resting(hoy))
 
     def test_system_language(self):
-        for cod, r in (("es_CO.UTF-8", "es"), ("en_US.UTF-8", "en"), ("fr_FR", "en"), ("C", "es"), ("", "es"), ("C.UTF-8", "es")):
+        for cod, r in (("es_CO.UTF-8", "es"), ("en_US.UTF-8", "en"), ("fr_FR", "fr"), ("de_DE", "en"), ("C", "es"), ("", "es"), ("C.UTF-8", "es"),
+                       ("fil_PH.UTF-8", "fil"), ("tl_PH", "fil"), ("in_ID", "id"), ("zh_CN.UTF-8", "zh"), ("pt_BR", "pt"), ("ar_EG", "ar")):
             with mock.patch.dict(os.environ, {"LC_ALL": cod, "LC_MESSAGES": "", "LANG": ""}), mock.patch("sys.platform", "linux"):
                 self.assertEqual(i18n.system_lang(), r, cod)
 
@@ -148,6 +150,18 @@ class Core(unittest.TestCase):
             ajustes = [] if sys.platform != "darwin" else ["cfg/ClearCut/settings.json"]       # en Mac van con los datos
             self.assertTrue(base.until(lambda: quedan() == sorted(suyo + ajustes), 40000), quedan())
             self.assertFalse((datos / "venv").exists())
+
+    @unittest.skipIf(sys.platform == "win32", "la de Windows se prueba instalando de verdad")
+    def test_uninstall_erases_the_ai_keys(self):
+        """Las claves viven en el llavero del sistema: si no se borran antes de quitar Python, se quedan para siempre."""
+        orden = re.search(r"-c '\n(import contextlib.+?)' \"", (shortcut.ROOT / "uninstall.sh").read_text(encoding="utf-8"), re.S)[1]
+        with tempfile.TemporaryDirectory(dir=base.TMP) as d:
+            (Path(d) / "keyring.py").write_text("def delete_password(a, b):\n    print(a, b)\n    if b == 'openai': raise OSError('ya no está')\n")
+            f = Path(d) / "settings.json"
+            for ajustes, sale in (({"ai_keys": ["openai", "claude"]}, "ClearCut openai\nClearCut claude\n"), ({}, "")):
+                f.write_text(json.dumps(ajustes), encoding="utf-8")
+                r = subprocess.run([sys.executable, "-c", orden, str(f)], env={**os.environ, "PYTHONPATH": d}, capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stdout), (0, sale), r.stderr)
 
     def test_installers(self):
         """Los guiones de instalar y quitar: misma versión y misma lista que la app, y legibles por cualquier PowerShell."""
@@ -323,14 +337,14 @@ class Core(unittest.TestCase):
                              [os.path.realpath(x) for x in (descargas / "encargo.json", windows)])
 
     def test_no_shell(self):
-        """Ninguna orden pasa por el intérprete del sistema y nada se baja por http."""
+        """Ninguna orden pasa por el intérprete del sistema y nada va por http (salvo a este mismo equipo: Ollama y LM Studio)."""
         import re
         app = Path(base.ROOT) / "AutoSuite"
         for d in ("core", "studio", "modules"):
             for f in (app / d).rglob("*.py"):
                 s = f.read_text(encoding="utf-8")
                 self.assertNotRegex(s, r"shell\s*=\s*True|os\.system\(|os\.popen\(|\beval\(|\bexec\(compile|pickle\.load|mktemp\(", f.name)
-                self.assertEqual([u for u in re.findall(r"http://[\w./-]+", s) if "w3.org" not in u], [], f.name)
+                self.assertEqual([u for u in re.findall(r"http://[\w./-]+", s) if "w3.org" not in u and u != "http://localhost"], [], f.name)
 
 
 class Trabajos(unittest.TestCase):
