@@ -141,8 +141,6 @@ class Recorder(Dialog):
         self.mics.setEnabled(True)
         self.msg.setText((t("No se pudo usar el micrófono. Revisa que esté conectado y que el sistema dé permiso.") + f"\n{why}"[:200]).strip())
         self.msg.setStyleSheet(f"color:{C.bad};")
-        self.layout().activate()        # el aviso es más largo que el texto de antes: la ventana crece
-        self.resize(self.width(), max(self.height(), self.layout().totalHeightForWidth(self.width())))
 
     def end(self):
         """Fin de la toma. Si no llegó nada del micrófono se dice, en vez de dejar un clip vacío."""

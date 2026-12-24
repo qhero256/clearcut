@@ -183,7 +183,7 @@ silenciosos.
 | Videos de móvil tumbados en los bucles y con el recorte al revés | La rotación va en los datos del archivo, no en la imagen | Se gira al leer; `media.py` cambia los lados del recorte según el giro |
 | Fotos de 16 bits casi blancas y JPEG de imprenta con otros colores | Pillow recorta en vez de escalar; se guardaba RGB con el perfil CMYK | Se dividen entre 257; CMYK se convierte y no hereda el perfil |
 | **Un paquete dañado congelaba el resto del clip** | Tras el error, el lector de PyAV ya había terminado | Se lee y decodifica paquete a paquete |
-| **Los emojis no se veían** | Un emoji en color no tiene contorno. Peor: pedírselo a Qt (`addText`) estropea ese motor de letra y desde ahí salen vacíos | `compositor._in_color` pregunta con una letra aparte de 7 px; los emojis van con `drawText` |
+| **Los emojis no se veían** | Un emoji en color no tiene contorno. Peor: pedírselo a Qt (`addText`) estropea ese motor de letra y desde ahí salen vacíos | `compositor._in_color` lo dibuja en blanco aparte y mira si sale de otro color; los emojis van con `drawText` |
 | Un video con transparencia se veía de un color y se exportaba de otro | La copia directa se salta el fondo | No se usa si el formato lleva transparencia |
 | Un destello en los cortes | `at()` comparaba decimales sin tolerancia: salía un fotograma ya recortado | Tolerancia de una décima de milisegundo |
 | **Un proyecto dañado cerraba la app de golpe** | Un color imposible lanzaba un error con el pintor de Qt abierto | Colores y números validados al abrir; siempre `with QPainter(...)` |
@@ -251,6 +251,17 @@ silenciosos.
 | Desinstalar en Windows no hacía nada si la carpeta de usuario llevaba «&» o paréntesis | La ruta iba dentro de la orden de `cmd` | Va en una variable (`CC_BAT`) |
 | En Windows con Git instalado se borraba sin esperar a que la app se cerrara | El `find` de Git iba antes que el de Windows en el `PATH` | El `.bat` trabaja desde `System32` |
 | En Mac se borraba el entorno con la app todavía en marcha | No esperaba al cierre | Espera al proceso y después borra |
+
+### Vistos al probar en Windows y Mac de verdad (GitHub Actions, 2026-12-23)
+
+| Síntoma | Causa real | Corrección |
+|---------|-----------|------------|
+| **En Windows el video exportado llevaba otra letra y cuadrados en vez de emojis, chino o árabe** (al editar se veía bien) | El proceso que exporta usaba `QT_QPA_PLATFORM=offscreen`, que en Windows solo conoce las letras propias de la app. En Linux y Mac sale idéntico (medido) | `worker.py` no lo pone en Windows; `test_exported_letters_are_the_ones_you_saw` compara el archivo exportado con la vista previa |
+| En Windows ❤️ salía rayado y ⭐ sin color | Allí un emoji en color también tiene contorno, y se rellenaba como una letra | `compositor._in_color`: se mira el color, no el contorno |
+| Con DirectX 12 o NVIDIA, el botón «Usar mi tarjeta gráfica» salía sin texto | Nacía sin texto y `style.btn` le fijaba el tamaño de un botón de solo icono | Nace con «…»; `test_english` abre los ajustes con una gráfica simulada |
+| Ventanas con el último renglón cortado | Qt no agranda una ventana ya abierta cuando un texto ocupa más líneas | `forms.Dialog.event` la hace crecer hasta lo que mide |
+| A 1024 px (o con Windows agrandado) «Limpiar y cortar» quedaba tapado por la derecha | El panel de la prueba medía siempre 340 px | `Tool.resizeEvent` le da el 38 % del ancho, con tope de 340 |
+| El primer arranque hablaba solo en español | Los avisos de los lanzadores estaban escritos fijos | `ClearCut.sh` y `preparar.ps1` miran el idioma del sistema |
 
 Límite conocido: un proyecto de más de 50.000 clips se guarda pero no se vuelve a abrir (`model.MAX_CLIPS`, protección contra
 archivos hechos a mala idea). Una hora de charla sin silencios son unos 5.000.

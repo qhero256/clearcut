@@ -166,6 +166,20 @@ class Core(unittest.TestCase):
         for n in ("install.sh", "uninstall.sh", "ClearCut.sh", "ClearCut.command"):
             self.assertNotIn(b"\r", lee(n), n)
 
+    @unittest.skipIf(sys.platform == "win32", "es el lanzador de Linux y Mac")
+    def test_launcher_speaks_your_language(self):
+        d = Path(tempfile.mkdtemp(dir=base.TMP))
+        for n in ("zenity", "kdialog", "notify-send", "osascript"):      # que no salga ninguna ventana de verdad
+            (d / n).write_text("#!/bin/sh\n")
+        (d / "uname").write_text("#!/bin/sh\n[ $1 = -s ] && echo Linux || echo riscv64\n")
+        for x in d.iterdir():
+            x.chmod(0o755)
+        for lang, dice in (("es_CO.UTF-8", "no es compatible"), ("en_US.UTF-8", "is not supported"), ("C.UTF-8", "no es compatible")):
+            r = subprocess.run(["bash", str(shortcut.ROOT / "ClearCut.sh")], capture_output=True, encoding="utf-8", env={
+                "PATH": f"{d}:{os.environ['PATH']}", "HOME": str(d), "CLEARCUT_DATA": str(d / "datos"), "LC_ALL": lang})
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(dice, r.stderr)
+
     def test_old_systems_are_told_clearly(self):
         from unittest import mock
 

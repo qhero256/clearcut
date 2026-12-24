@@ -21,12 +21,16 @@ function Avisa([string]$texto) {
     } catch { }
 }
 
+function Di([string]$es, [string]$en) { if ((Get-UICulture).TwoLetterISOLanguageName -eq 'es') { $es } else { $en } }
+
 $turno = New-Object Threading.Mutex($false, 'Local\ClearCut-preparar')     # dos clics seguidos no lo hacen dos veces
 if (-not $turno.WaitOne(0)) { exit 1 }
-$fase = 'No se pudo descargar. Revisa la conexión a internet y vuelve a abrir ClearCut.'
+$fase = Di 'No se pudo descargar. Revisa la conexión a internet y vuelve a abrir ClearCut.' `
+        'Could not download. Check your internet connection and open ClearCut again.'
 try {
     if (-not [Environment]::Is64BitOperatingSystem) {
-        $fase = 'ClearCut necesita un Windows de 64 bits.'
+        $fase = Di 'ClearCut necesita un Windows de 64 bits.' `
+        'ClearCut needs a 64-bit Windows.'
         throw 'x86'
     }
     [void](New-Item -ItemType Directory -Force -Path $datos, $tmp)
@@ -34,11 +38,13 @@ try {
     $zip = Join-Path $tmp 'uv.zip'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
     if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $suma) {
-        $fase = 'La descarga no coincide con la original y se ha descartado. Vuelve a intentarlo.'
+        $fase = Di 'La descarga no coincide con la original y se ha descartado. Vuelve a intentarlo.' `
+        'The download does not match the original and was discarded. Try again.'
         throw 'suma'
     }
     Expand-Archive -LiteralPath $zip -DestinationPath $tmp
-    $fase = 'No se pudo preparar Python. Revisa la conexión y el espacio en el disco, y vuelve a abrir ClearCut.'
+    $fase = Di 'No se pudo preparar Python. Revisa la conexión y el espacio en el disco, y vuelve a abrir ClearCut.' `
+        'Could not set up Python. Check your connection and disk space, and open ClearCut again.'
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $datos 'python'
     $env:UV_CACHE_DIR = Join-Path $tmp 'cache'
     $env:UV_PYTHON_DOWNLOADS = 'automatic'

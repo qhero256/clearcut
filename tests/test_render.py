@@ -1,5 +1,8 @@
 """Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py"""
+import json
 import os
+import subprocess
+import sys
 import unittest
 
 import av
@@ -207,12 +210,36 @@ class Render(unittest.TestCase):
             pool.close()
 
     def test_emoji_is_drawn(self):
-        from studio.compositor import text_image, text_key
+        from PySide6.QtGui import QFontDatabase
+
+        from studio.compositor import _in_color, text_image, text_key
         for alto in (360, 361, 360):        # Qt lo dejaba vacío, y estrecho, desde la primera vez
             im = text_image(*text_key(Clip(kind="text", text="\U0001f600", stroke=0, shadow=False)), alto)
             self.assertGreater(sum(im.pixelColor(x, y).alpha() > 60 for x in range(0, im.width(), 2) for y in range(0, im.height(), 2)), 60)
         solo, junto = (text_image(*text_key(Clip(kind="text", text=s)), 360).width() for s in ("hola", "hola \U0001f600\u2764\ufe0f"))
         self.assertGreater(junto, solo + 40)
+
+        # En Windows ❤️ y ⭐ salían rayados o en blanco: allí un emoji en color también tiene contorno.
+        self.assertTrue(any("moji" in x for x in QFontDatabase.families()), "este equipo no tiene emojis")
+        for s in ("\U0001f600", "\u2764\ufe0f", "\u2b50", "\u2705"):
+            self.assertTrue(_in_color("Montserrat", s), ascii(s))
+        self.assertFalse(_in_color("Montserrat", "\u00a9"))
+
+    def test_exported_letters_are_the_ones_you_saw(self):
+        """Regla 28, con el proceso aparte que usa la app: en Windows exportaba otra letra y cuadrados en vez de emojis."""
+        p = Project.new("16:9", 30)
+        p.append_main(Clip(kind="text", text="Mi viaje \U0001f600 \u2b50 \u65e5\u672c", font="Arial", size=.16, dur=1, stroke=0, shadow=False))
+        e, f = (os.path.join(base.TMP, x) for x in ("letras.json", "letras.mp4"))
+        with open(e, "w", encoding="utf-8") as g:
+            json.dump({"task": "exportar", "args": {"project": p.to_dict(), "out": f, "export": {"height": 360, "quality": "maxima", "gpu": False}}}, g)
+        r = subprocess.run([sys.executable, os.path.join(base.ROOT, "AutoSuite", "main.py"), "--trabajo", e], capture_output=True, text=True)
+        self.assertTrue(os.path.exists(f), r.stdout[-500:] + r.stderr[-1500:])
+        with av.open(f) as c:
+            a = next(c.decode(video=0)).to_ndarray(format="bgr24").astype(int)
+        im = Compositor(FramePool()).render(p, 0, (640, 360))
+        b = np.frombuffer(im.constBits(), np.uint8).reshape(360, im.bytesPerLine())[:, :2560].reshape(360, 640, 4)[..., :3].astype(int)
+        self.assertGreater((b.max(2) > 128).sum(), 1500, "la vista previa no pinta el texto")
+        self.assertLess(np.abs(a - b).mean(), 2)
 
     def test_media_never_goes_to_the_network(self):
         """Un «video» que en realidad es una lista con direcciones de internet no hace ni una petición."""

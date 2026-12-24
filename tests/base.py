@@ -24,8 +24,14 @@ for d in ("cfg", "datos"):
 if os.environ.get("CC_PANTALLA"):        # con la ventana de verdad de cada sistema: así se sacan las capturas en GitHub
     from core import screen
     screen.missing()
+elif sys.platform == "win32" and "render" in sys.argv[0]:
+    os.environ.pop("QT_QPA_PLATFORM", None)     # sin las letras de verdad de Windows esta prueba no probaría nada
 else:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+from core import i18n, settings  # noqa: E402
+settings.set("lang", "es")      # las pruebas buscan los textos en español, esté como esté el equipo (test_english pone el suyo)
+i18n.load_lang()
 
 import numpy as np  # noqa: E402
 from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402

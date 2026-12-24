@@ -2,29 +2,18 @@
 import json
 import os
 import random
-import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "AutoSuite"))
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+import base
+from PySide6.QtCore import QEvent, QObject, QPointF, Qt, Signal
+from PySide6.QtGui import QMouseEvent
 
-from PySide6.QtCore import QEvent, QObject, QPointF, Qt, Signal  # noqa: E402
-from PySide6.QtGui import QMouseEvent  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from studio.doc import Document
+from studio.model import Clip
+from studio.timeline import Timeline
 
-app = QApplication.instance() or QApplication([])
-
-from core import settings  # noqa: E402
-
-settings.set = lambda *a: None                      # las pruebas no tocan las preferencias del usuario
-settings.get = lambda k, d=None: d
-
-from studio import style  # noqa: E402
-from studio.doc import Document  # noqa: E402
-from studio.model import Clip  # noqa: E402
-from studio.timeline import Timeline  # noqa: E402
-
-style.apply(app, "oscuro")
+app = base.app
+base.look()
 
 
 class Medios(QObject):
@@ -132,10 +121,11 @@ class Raton(unittest.TestCase):
 
     def test_video_y_musica_juntos_pasado_el_final(self):
         m = {"kind": "audio", "width": 0, "height": 0, "duration": 9.0, "audio": True, "fps": 0}
-        self.d.media.infos = {**Medios.infos, "/x/v.mp4": Medios.infos["v"], "/x/m.mp3": m}
+        vid, mus = os.path.abspath("/x/v.mp4"), os.path.abspath("/x/m.mp3")
+        self.d.media.infos = {**Medios.infos, vid: Medios.infos["v"], mus: m}
         self.d.media.forget = lambda p: None
-        self.d.add_media(["/x/m.mp3", "/x/v.mp4"], at=40)
-        v, mus = (next(c for c in self.d.project.clips() if c.path == p) for p in ("/x/v.mp4", "/x/m.mp3"))
+        self.d.add_media([mus, vid], at=40)
+        v, mus = (next(c for c in self.d.project.clips() if c.path == p) for p in (vid, mus))
         self.assertEqual((round(v.start, 2), round(mus.start, 2)), (15, 15))
 
     def test_subtitulos_nuevos_con_candado_y_a_la_vez(self):

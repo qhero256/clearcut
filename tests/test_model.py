@@ -57,7 +57,7 @@ class Modelo(unittest.TestCase):
             p = Project.new("9:16"); p.append_main(Clip(path=d + "/a/v.mp4", keys={"x": [[0, 0, "suave"], [1, .5, "lineal"]]}))
             p.save(d + "/a/p.clearcut"); os.rename(d + "/a", d + "/b")
             q = Project.load(d + "/b/p.clearcut")
-            self.assertTrue(q.main.clips[0].path.startswith(d + "/b")); self.assertEqual(q.main.clips[0].value("x", .5), .25)
+            self.assertEqual(os.path.normpath(q.main.clips[0].path), os.path.normpath(d + "/b/v.mp4")); self.assertEqual(q.main.clips[0].value("x", .5), .25)
             self.assertEqual((q.width, q.height), (1080, 1920))
 
     def test_archivo_ajeno_hostil(self):

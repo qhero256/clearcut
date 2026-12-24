@@ -9,6 +9,7 @@ import math
 import re
 import threading
 
+import numpy as np
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QImage, QLinearGradient, QPainter, QPainterPath, QPen,
                            QRadialGradient, QTransform)
@@ -389,14 +390,18 @@ _EMOJI = re.compile(f"[\U0001f1e6-\U0001f1ff]{{2}}|{_S}(?:[\ufe0f\u20e3\U0001f3f
 
 @functools.lru_cache(512)
 def _in_color(familia: str, s: str) -> bool:
-    """¿Es un emoji en color (sin contorno)? Se pregunta con una letra aparte: pedirle a Qt el contorno de un emoji
-    estropea ESE tamaño de letra, y desde entonces sale vacío y con otro ancho."""
-    if ord(s[0]) >= 0x1f000:
-        return True
-    f, q = QFont(familia), QPainterPath()
-    f.setPixelSize(7)
-    q.addText(0, 0, f, s)
-    return q.isEmpty()
+    """¿Es un emoji en color? Se dibuja en blanco y se mira si sale de otro color. Preguntar por su contorno no vale: en
+    Windows lo tienen (y salían rayados), y en Linux pedirlo estropea ESE tamaño de letra y desde ahí sale vacío."""
+    im = QImage(48, 48, QImage.Format.Format_ARGB32_Premultiplied)
+    im.fill(0)
+    f, p = QFont(familia), QPainter(im)
+    f.setPixelSize(24)
+    p.setFont(f)
+    p.setPen(QColor("white"))
+    p.drawText(im.rect(), Qt.AlignmentFlag.AlignCenter, s)
+    p.end()
+    a = np.frombuffer(im.constBits(), np.uint8).reshape(-1, 4).astype(int)
+    return bool((a[:, 3:] - a[:, :3] > 16).any())
 
 
 def _pieces(familia: str, m, texto: str) -> list:

@@ -119,7 +119,8 @@ def main():
     def hay():
         """Todo lo que hay ahora en la carpeta personal, sin las cachés que el propio sistema crea para cualquier programa."""
         todo = {str(p.relative_to(casa)).replace("\\", "/") for p in casa.rglob("*")}
-        ajeno = ("AppData/Local/Microsoft", "AppData/Roaming/Microsoft", ".cache/fontconfig", "Library/Caches/com.apple")
+        ajeno = ("AppData/Local/Microsoft", "AppData/Roaming/Microsoft", ".cache/fontconfig", "Library/Caches/com.apple",
+                 ".rustup")      # el Rust de las máquinas de GitHub, cuando pip le pregunta su versión
         return {p for p in todo if "clearcut" in p.lower() or p not in (".cache", "AppData/Local", "Library/Caches") and not p.startswith(ajeno)}
 
     def limpio(de_mas=()):

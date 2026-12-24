@@ -11,7 +11,7 @@ import base
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDropEvent, QKeyEvent, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QMenu, QScrollArea, QWidget
 
 from core import settings
 from studio import app as A
@@ -310,6 +310,19 @@ class Window(unittest.TestCase):
             self.key(K.Key_S)
         self.assertEqual([round(c.start) for c in self.d.project.main.clips], [0, 2, 4])
 
+    def test_tools_fit_in_a_small_screen(self):
+        """A 1024 px los ajustes de «Limpiar y cortar» quedaban tapados por la derecha (en inglés lo mira test_english)."""
+        self.w.resize(1024, 700)
+        self.w.go("herramientas")
+        for k, p in self.w.tools.pages.items():
+            self.w.tools.open(k)
+            for q in p.findChildren(style.Section):
+                q.open(True)
+            base.wait(100)
+            for s in p.findChildren(QScrollArea):
+                if s.isVisible():
+                    self.assertLessEqual(s.widget().width(), s.viewport().width(), k)
+
     def test_paused_picture_gets_sharp(self):
         """Lo que se pinta pequeño para ir rápido (mover el cursor) se repite entero en cuanto se para."""
         self.load()
@@ -317,7 +330,7 @@ class Window(unittest.TestCase):
         self.w.player.frame.connect(lambda im, s: anchos.append(im.width()))
         self.w.player.seek(2.0, quick=True)
         base.wait(900)
-        self.assertLess(anchos[0], anchos[-1])
+        self.assertLess(min(anchos), anchos[-1])      # la primera puede ser aún la de abrir el video
         n = len(anchos)
         base.wait(500)
         self.assertEqual(len(anchos), n, "quieto, no debe seguir pintando")

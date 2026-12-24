@@ -1,6 +1,7 @@
 """Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py"""
 import re
 import unittest
+from unittest import mock
 
 import base
 
@@ -8,7 +9,7 @@ from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QAbstractButton, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QTabBar,
                                QTextEdit, QWidget)
 
-from core import i18n, settings
+from core import i18n, performance, settings
 from core.lang_en import EN
 
 FALTAN = set()
@@ -32,10 +33,11 @@ from studio import app as A  # noqa: E402
 from studio import dialogs  # noqa: E402
 from studio.inspector import TABS  # noqa: E402
 from studio.library import PAGES  # noqa: E402
+from studio.style import Section  # noqa: E402
 from studio.tools import TOOLS  # noqa: E402
 
 ES = re.compile(r"[áéíóúñ¿¡]|\b(el|los|las|una?|del|con|para|por|que|se|tu|tus|cada|más|sin|solo|clips? de)\b| y ", re.I)
-DEJAR = {"Español", "Qhero", *EN.values()}
+DEJAR = {"Español", "Qhero", *EN.values(), *QFontDatabase.families()}      # en Mac hay una letra «Chalkboard SE»
 
 
 def texts(w: QWidget):
@@ -97,10 +99,15 @@ class English(unittest.TestCase):
 
     def test_tools(self):
         self.w.go("herramientas")
-        for x in TOOLS:
-            with self.subTest(x.key):
-                self.w.tools.open(x.key)
-                self.check(self.w.tools, x.key)
+        self.addCleanup(self.w.resize, 1366, 720)
+        for ancho in (1366, 1024):      # 1024 es lo que queda en un portátil con Windows agrandado: «Limpiar y cortar» se salía
+            self.w.resize(ancho, 720)
+            for x in TOOLS:
+                with self.subTest(x.key, ancho=ancho):
+                    self.w.tools.open(x.key)
+                    for q in self.w.tools.pages[x.key].findChildren(Section):
+                        q.open(True)
+                    self.check(self.w.tools, x.key)
 
     def test_editor(self):
         w, d = self.w, self.w.doc
@@ -131,13 +138,16 @@ class English(unittest.TestCase):
         for nom, f in (("exportar", lambda: dialogs.ExportDialog(w, w.doc, w.jobs)), ("donar", lambda: dialogs.DonateDialog(w)),
                        *((f"acerca {i}", lambda i=i: dialogs.AboutDialog(w, i)) for i in range(4)),
                        *((f"ayuda {i}", lambda i=i: dialogs.HelpDialog(w, i)) for i in range(2)),
-                       ("ajustes", lambda: dialogs.PrefsDialog(w, w.jobs))):
-            with self.subTest(nom):
+                       ("ajustes", lambda: dialogs.PrefsDialog(w, w.jobs)), ("ajustes con gráfica", lambda: dialogs.PrefsDialog(w, w.jobs))):
+            gpu = {"kind": "directml", "name": "DirectX 12", "vram": 0} if "gráfica" in nom else {"kind": "", "name": "", "vram": 0}
+            with self.subTest(nom), mock.patch.object(performance, "gpu", lambda gpu=gpu: gpu):
                 x = f()
                 x.show()
                 base.wait(400)
-                self.check(x, nom)
-                x.close()
+                try:
+                    self.check(x, nom)
+                finally:
+                    x.close()
 
     def test_messages(self):
         for es, en in (("Exportando… 40 %", "Exporting… 40 %"), ("({}/{}) foto.jpg".format(1, 3), "(1/3) foto.jpg"),
@@ -151,7 +161,7 @@ class English(unittest.TestCase):
     def test_zz_all_translated(self):
         """Va la última: todo lo que las otras pidieron traducir tiene su inglés."""
         self.maxDiff = None
-        propios = {"503", "una\ndos", self.v, self.s, self.f, *QFontDatabase.families()}
+        propios = {"503", "una\ndos", self.v, self.s, self.f}
         self.assertEqual(sorted(k[:80] for k in FALTAN if k not in propios | set(EN.values()) | DEJAR), [])
 
 

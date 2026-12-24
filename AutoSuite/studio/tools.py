@@ -238,13 +238,16 @@ class Tool(QWidget):
         self.pbar.setRange(0, 1000)
         self.out = col(gap=6)
         izq = scroll(box(col(self.src, *self.extra(), self.form, None, gap=12, margins=(0, 0, 10, 0))))
-        der = box(col(self.view, self.b_test, self.note, self.b_go, self.state, self.pbar, self.b_stop, self.out, None, gap=10))
-        der.setFixedWidth(340)
+        self.der = der = box(col(self.view, self.b_test, self.note, self.b_go, self.state, self.pbar, self.b_stop, self.out, None, gap=10))
         self.setLayout(col(label(t(self.title), "h2"), label(t(self.desc), "soft", True), 4, (box(row((izq, 1), der, gap=18)), 1),
                            gap=4, margins=(22, 18, 22, 16)))
         self.src.changed.connect(self._file)
         self.form.changed.connect(self.check)
         self._file("")
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.der.setFixedWidth(min(340, int(self.width() * .38)))       # en pantallas pequeñas cede sitio a los ajustes
 
     # Lo que cambia en cada una -------------------------------------------------
     def groups(self) -> list:

@@ -419,7 +419,7 @@ class PrefsDialog(Dialog):
         self.level = Segment({k: v[0] for k, v in performance.LEVELS.items()}, performance.level(), self.set_level,
                              {"ligero": "speed", "equilibrado": "fit", "potente": "bolt"})
         self.desc, self.pc = label("", "soft", True), label(t("Mirando tu equipo…"), "soft", True)
-        self.engine = btn("", "bolt", self.install)
+        self.engine = btn("…", "bolt", self.install)       # sin texto nacería con el tamaño de un icono, y así se quedaba
         self.engine.hide()
         self.lang, self.theme = Segment(LANGUAGES, self.lang0), Segment({"oscuro": "Oscuro", "claro": "Claro"}, self.theme0)
         self.used = label("", "soft", True)

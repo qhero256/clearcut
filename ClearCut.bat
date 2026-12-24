@@ -20,6 +20,9 @@ echo.
 echo   Preparando ClearCut. Solo pasa la primera vez y tarda unos minutos.
 echo   Se abrira sola al terminar.
 echo.
+echo   Getting ClearCut ready. This happens only once and takes a few minutes.
+echo   It will open by itself when done.
+echo.
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0AutoSuite\core\preparar.ps1"
 if errorlevel 1 exit /b 1
 

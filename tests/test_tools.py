@@ -137,21 +137,21 @@ class Placing(unittest.TestCase):
         from studio import jobs
         d = os.path.join(base.TMP, "sitio")
         os.makedirs(d, exist_ok=True)
-        j = self.job(d + "/.oculto.mp4", [".oculto.mp4", ".resto"])
-        self.assertEqual(j._place(j.near + "/.oculto.mp4"), d + "/.oculto.mp4")
+        j = self.job(os.path.join(d, ".oculto.mp4"), [".oculto.mp4", ".resto"])
+        self.assertEqual(j._place(os.path.join(j.near, ".oculto.mp4")), os.path.join(d, ".oculto.mp4"))
         self.assertEqual(os.listdir(d), [".oculto.mp4"])
-        with open(d + "/a.mp4", "w") as f:
+        with open(os.path.join(d, "a.mp4"), "w") as f:
             f.write("viejo")
         real = os.replace
 
         def ocupado(a, b):
-            if b == d + "/a.mp4":
+            if b == os.path.join(d, "a.mp4"):
                 raise PermissionError(13, "en uso")
             real(a, b)
-        j = self.job(d + "/a.mp4", ["a.mp4"])
+        j = self.job(os.path.join(d, "a.mp4"), ["a.mp4"])
         with mock.patch.object(jobs.os, "replace", ocupado):
-            self.assertEqual(j._place([j.near + "/a.mp4"]), [d + "/a (2).mp4"])
-        with open(d + "/a.mp4") as f:
+            self.assertEqual(j._place([os.path.join(j.near, "a.mp4")]), [os.path.join(d, "a (2).mp4")])
+        with open(os.path.join(d, "a.mp4")) as f:
             self.assertEqual(f.read(), "viejo")
 
     def test_leftovers_of_a_crash(self):

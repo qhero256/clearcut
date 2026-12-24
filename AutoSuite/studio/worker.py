@@ -188,7 +188,8 @@ TASKS = {f.__name__: f for f in (
 
 
 def main(job: str) -> int:
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    if sys.platform != "win32":     # en Windows «offscreen» no ve las letras del sistema ni los emojis: se exportaban cuadrados
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
     os.environ.setdefault("SVT_LOG", "1")           # AV1 escribe mucho por la consola
     canal = os.fdopen(os.dup(1), "w", encoding="utf-8")
     os.dup2(2, 1)       # lo que escriban las bibliotecas no se mezcla con los avisos

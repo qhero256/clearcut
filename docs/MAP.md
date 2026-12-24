@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-83 archivos · 22037 líneas de código.
+83 archivos · 22143 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -11,8 +11,8 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | Archivo | Líneas | Qué hace |
 |---------|-------:|----------|
 | `AutoSuite/main.py` | 51 | ClearCut — punto de entrada. Una app de Qhero (https://qhero.net) |
-| `ClearCut.sh` | 97 | ClearCut · una app de Qhero (https://qhero.net) |
-| `ClearCut.bat` | 28 | ClearCut - una app de Qhero (https://qhero.net) |
+| `ClearCut.sh` | 112 | ClearCut · una app de Qhero (https://qhero.net) |
+| `ClearCut.bat` | 31 | ClearCut - una app de Qhero (https://qhero.net) |
 | `ClearCut.command` | 4 | ClearCut · una app de Qhero (https://qhero.net) |
 
 ## Interfaz y editor (studio/)
@@ -21,11 +21,11 @@ Para saber dónde tocar algo sin leerse el repo entero.
 |---------|-------:|----------|
 | `AutoSuite/studio/app.py` | 854 | La ventana de ClearCut: inicio, editor y herramientas, y lo que los une |
 | `AutoSuite/studio/audio.py` | 228 | Mezcla de sonido del proyecto. La misma para escuchar y para exportar |
-| `AutoSuite/studio/compositor.py` | 523 | Une las pistas en una imagen. La MISMA función pinta la vista previa y el video |
+| `AutoSuite/studio/compositor.py` | 528 | Une las pistas en una imagen. La MISMA función pinta la vista previa y el video |
 | `AutoSuite/studio/dialogs.py` | 507 | Ventanas de la app: exportar, apoyar, acerca de, ajustes, ayuda y desinstalar |
 | `AutoSuite/studio/doc.py` | 590 | El proyecto abierto y todo lo que se puede hacer con él |
 | `AutoSuite/studio/fonts.py` | 28 | Tipos de letra que vienen con la app (libres, OFL): iguales en Windows, Linux y macOS |
-| `AutoSuite/studio/forms.py` | 384 | Formularios y ventanas: se describen con una lista de campos y salen solos |
+| `AutoSuite/studio/forms.py` | 393 | Formularios y ventanas: se describen con una lista de campos y salen solos |
 | `AutoSuite/studio/fx.py` | 507 | Animaciones y transiciones: el catálogo y cómo se dibuja cada una |
 | `AutoSuite/studio/home.py` | 113 | La pantalla de inicio: empezar un video, usar una herramienta suelta o seguir un proyecto |
 | `AutoSuite/studio/inspector.py` | 609 | Panel de propiedades: lo que se puede cambiar del clip elegido |
@@ -36,14 +36,14 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/studio/model.py` | 798 | El proyecto del editor: pistas, clips, fotogramas clave y deshacer |
 | `AutoSuite/studio/player.py` | 325 | Reproductor de la vista previa: un hilo mezcla el sonido y manda el reloj; otro |
 | `AutoSuite/studio/presets.py` | 164 | Lo que viene hecho: plantillas de texto y efectos de sonido |
-| `AutoSuite/studio/record.py` | 208 | Grabar la voz mientras se ve el video |
+| `AutoSuite/studio/record.py` | 206 | Grabar la voz mientras se ve el video |
 | `AutoSuite/studio/render.py` | 461 | Exportar el proyecto. Corre en un proceso aparte (`studio/worker.py`): la |
 | `AutoSuite/studio/stage.py` | 537 | El visor: enseña el fotograma y deja mover, agrandar y girar lo elegido con el |
 | `AutoSuite/studio/style.py` | 869 | Aspecto de toda la app: colores, iconos y los controles que se repiten |
 | `AutoSuite/studio/tasks.py` | 505 | Los ayudantes: trabajos que se hacen solos sobre los clips del proyecto |
 | `AutoSuite/studio/timeline.py` | 866 | La línea de tiempo. Un solo widget que lo dibuja todo: mover un clip o |
-| `AutoSuite/studio/tools.py` | 643 | Herramientas: lo que ClearCut ya sabía hacer, sin abrir el editor |
-| `AutoSuite/studio/worker.py` | 222 | Lo que tarda, en un proceso aparte: `main.py --trabajo encargo.json` |
+| `AutoSuite/studio/tools.py` | 646 | Herramientas: lo que ClearCut ya sabía hacer, sin abrir el editor |
+| `AutoSuite/studio/worker.py` | 223 | Lo que tarda, en un proceso aparte: `main.py --trabajo encargo.json` |
 
 ## Motores (modules/)
 
@@ -88,23 +88,23 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/core/shortcut.py` | 110 | Acceso directo de ClearCut en el menú de aplicaciones de cada sistema |
 | `AutoSuite/core/uninstall.py` | 85 | Quitar de este equipo todo lo que ClearCut instaló, descargó o guardó |
 | `AutoSuite/core/utils.py` | 212 | Utilidades compartidas: tipo de archivo, metadatos, calidad de exportación y |
-| `AutoSuite/core/preparar.ps1` | 58 | Descarga uv (comprobando su suma) y con él un Python propio en la carpeta de |
+| `AutoSuite/core/preparar.ps1` | 64 | Descarga uv (comprobando su suma) y con él un Python propio en la carpeta de |
 
 ## Pruebas (tests/)
 
 | Archivo | Líneas | Qué hace |
 |---------|-------:|----------|
-| `tests/base.py` | 151 | Lo común de las pruebas: ajustes y datos en una carpeta temporal, sin ventanas en pantalla, y medios de muestra |
-| `tests/test_core.py` | 350 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
+| `tests/base.py` | 157 | Lo común de las pruebas: ajustes y datos en una carpeta temporal, sin ventanas en pantalla, y medios de muestra |
+| `tests/test_core.py` | 364 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
 | `tests/test_engines.py` | 248 | Los motores de siempre, uno por uno y con medios de muestra.  python tests/test_engines.py |
-| `tests/test_english.py` | 159 | Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py |
+| `tests/test_english.py` | 169 | Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py |
 | `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
 | `tests/test_model.py` | 118 | Reglas de edición del proyecto. Todas las pruebas: scripts/probar.sh |
-| `tests/test_render.py` | 282 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
-| `tests/test_tasks.py` | 515 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
-| `tests/test_timeline.py` | 297 | Línea de tiempo y documento: el ratón hace lo que se espera y todo se deshace.  python tests/test_timeline.py |
+| `tests/test_render.py` | 309 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
+| `tests/test_tasks.py` | 520 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
+| `tests/test_timeline.py` | 287 | Línea de tiempo y documento: el ratón hace lo que se espera y todo se deshace.  python tests/test_timeline.py |
 | `tests/test_tools.py` | 170 | Las herramientas de la página «Herramientas»: prueba corta, proceso entero y resultado.  python tests/test_tools.py |
-| `tests/test_window.py` | 645 | La ventana entera usada como la usa una persona: atajos, menús, guardar, exportar, tema.  python tests/test_window.py |
+| `tests/test_window.py` | 658 | La ventana entera usada como la usa una persona: atajos, menús, guardar, exportar, tema.  python tests/test_window.py |
 
 ## Herramientas (tools/ y scripts/)
 
@@ -114,7 +114,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tools/i18n_check.py` | 139 | Comprobador de traducción.  Uso:  python tools/i18n_check.py [--list] |
 | `scripts/capturas.py` | 102 | Rehace las capturas del README (docs/img/) con la app de verdad:  <python de ClearCut> scripts/capturas.py es|en |
 | `scripts/fijar_versiones.py` | 45 | Rehace AutoSuite/requirements/*.txt (versiones y sumas SHA-256) a partir de los .in |
-| `scripts/probar_instalacion.py` | 217 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
+| `scripts/probar_instalacion.py` | 218 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
 | `scripts/revisar_dependencias.py` | 37 | ¿Algún paquete de ClearCut tiene un fallo de seguridad conocido? Pregunta a OSV (osv.dev) |
 | `scripts/probar.sh` | 35 | Pasa todas las pruebas con el Python de ClearCut, de dos en dos y con prioridad baja |
 | `scripts/actualizar-herramientas.sh` | 55 | Pone al día las herramientas de desarrollo de la carpeta `repo/` (pedido del dueño, 2026-11-12: |

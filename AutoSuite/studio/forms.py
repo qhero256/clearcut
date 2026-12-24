@@ -8,7 +8,7 @@ Recuerda lo último que se usó (`save`) y cada campo sabe volver a su valor.
 
 import os
 
-from PySide6.QtCore import QStandardPaths, Qt, Signal
+from PySide6.QtCore import QEvent, QStandardPaths, Qt, Signal
 from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
@@ -322,6 +322,15 @@ class Dialog(QDialog):
         lay.addLayout(self.foot)
         if body is not None:
             self.fill(body, width, tall)
+
+    def event(self, e) -> bool:
+        """Qt no hace crecer una ventana cuando un texto de varias líneas no cabe: lo corta. Aquí crece ella."""
+        r = super().event(e)
+        if e.type() in (QEvent.Type.Show, QEvent.Type.LayoutRequest) and self.layout():
+            alto = min(self.layout().totalMinimumHeightForWidth(self.width()), self.screen().availableGeometry().height() - 40)
+            if alto > self.height():
+                self.resize(self.width(), alto)
+        return r
 
     def fill(self, body: QWidget, width: int = 460, tall: bool = False, most: int = 760):
         """Pone el contenido; `tall` = con desplazamiento, para lo que no cabe siempre."""

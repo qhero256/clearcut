@@ -1,4 +1,5 @@
 """Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py"""
+import itertools
 import os
 import time
 import unittest
@@ -9,7 +10,7 @@ import numpy as np
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton
 
-from core import settings
+from core import i18n, settings
 from studio import app as A
 from studio import forms, tasks
 from studio.audio import Mixer
@@ -173,8 +174,11 @@ class Tasks(unittest.TestCase):
     def test_saying_no_changes_nothing(self):
         self.add(self.video, self.music)
         antes = self.d.project.to_dict()
-        for k, kind in (("limpiar", "video"), ("silencios", "video"), ("ajustar", "audio"), ("pistas", "video"), ("subtitulos", "video"),
-                        ("fondo", "video"), ("ampliar", "video"), ("vertical", "video")):
+        self.addCleanup(i18n.set_lang, "es")
+        for lang, (k, kind) in itertools.product(("es", "en"), (
+                ("limpiar", "video"), ("silencios", "video"), ("ajustar", "audio"), ("pistas", "video"), ("subtitulos", "video"),
+                ("fondo", "video"), ("ampliar", "video"), ("vertical", "video"))):
+            i18n.set_lang(lang)
             self.pick(kind)
             vistos = []
             answer(False, vistos)
@@ -431,6 +435,8 @@ class Tasks(unittest.TestCase):
         self.assertTrue(base.until(lambda: p.p.poll() is not None, 3000))
 
     def test_recorder(self):
+        import soundfile as sf      # antes de fingir otro sistema: busca su librería según cuál sea
+
         from studio import record
         f = os.path.join(self.works, "grabado.wav")
 
@@ -458,7 +464,6 @@ class Tasks(unittest.TestCase):
             base.wait(700)
             r.toggle()
         self.assertEqual(r.path, f)
-        import soundfile as sf
         self.assertGreater(sf.info(f).duration, .3)
 
         def graba(escoge=None, espera=700):
