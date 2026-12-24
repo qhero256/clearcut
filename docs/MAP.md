@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-83 archivos · 22148 líneas de código.
+83 archivos · 22167 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -39,7 +39,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/studio/record.py` | 206 | Grabar la voz mientras se ve el video |
 | `AutoSuite/studio/render.py` | 461 | Exportar el proyecto. Corre en un proceso aparte (`studio/worker.py`): la |
 | `AutoSuite/studio/stage.py` | 537 | El visor: enseña el fotograma y deja mover, agrandar y girar lo elegido con el |
-| `AutoSuite/studio/style.py` | 869 | Aspecto de toda la app: colores, iconos y los controles que se repiten |
+| `AutoSuite/studio/style.py` | 871 | Aspecto de toda la app: colores, iconos y los controles que se repiten |
 | `AutoSuite/studio/tasks.py` | 505 | Los ayudantes: trabajos que se hacen solos sobre los clips del proyecto |
 | `AutoSuite/studio/timeline.py` | 866 | La línea de tiempo. Un solo widget que lo dibuja todo: mover un clip o |
 | `AutoSuite/studio/tools.py` | 646 | Herramientas: lo que ClearCut ya sabía hacer, sin abrir el editor |
@@ -104,7 +104,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tests/test_tasks.py` | 520 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
 | `tests/test_timeline.py` | 287 | Línea de tiempo y documento: el ratón hace lo que se espera y todo se deshace.  python tests/test_timeline.py |
 | `tests/test_tools.py` | 170 | Las herramientas de la página «Herramientas»: prueba corta, proceso entero y resultado.  python tests/test_tools.py |
-| `tests/test_window.py` | 658 | La ventana entera usada como la usa una persona: atajos, menús, guardar, exportar, tema.  python tests/test_window.py |
+| `tests/test_window.py` | 660 | La ventana entera usada como la usa una persona: atajos, menús, guardar, exportar, tema.  python tests/test_window.py |
 
 ## Herramientas (tools/ y scripts/)
 
@@ -112,7 +112,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 |---------|-------:|----------|
 | `tools/docmap.py` | 121 | Genera `docs/MAP.md`: el mapa de «qué archivo hace qué» |
 | `tools/i18n_check.py` | 139 | Comprobador de traducción.  Uso:  python tools/i18n_check.py [--list] |
-| `scripts/capturas.py` | 102 | Rehace las capturas del README (docs/img/) con la app de verdad:  <python de ClearCut> scripts/capturas.py es|en |
+| `scripts/capturas.py` | 117 | Rehace las capturas del README (docs/img/) con la app de verdad:  <python de ClearCut> scripts/capturas.py es|en |
 | `scripts/fijar_versiones.py` | 45 | Rehace AutoSuite/requirements/*.txt (versiones y sumas SHA-256) a partir de los .in |
 | `scripts/probar_instalacion.py` | 218 | Instala ClearCut con la orden del README en una carpeta personal de mentira, lo usa, lo quita y mira que no quede NADA |
 | `scripts/revisar_dependencias.py` | 37 | ¿Algún paquete de ClearCut tiene un fallo de seguridad conocido? Pregunta a OSV (osv.dev) |

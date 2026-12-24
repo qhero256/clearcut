@@ -262,6 +262,7 @@ silenciosos.
 | Con DirectX 12 o NVIDIA, el botón «Usar mi tarjeta gráfica» salía sin texto | Nacía sin texto y `style.btn` le fijaba el tamaño de un botón de solo icono | Nace con «…»; `test_english` abre los ajustes con una gráfica simulada |
 | Ventanas con el último renglón cortado | Qt no agranda una ventana ya abierta cuando un texto ocupa más líneas | `forms.Dialog.event` la hace crecer hasta lo que mide |
 | A 1024 px (o con Windows agrandado) «Limpiar y cortar» quedaba tapado por la derecha | El panel de la prueba medía siempre 340 px | `Tool.resizeEvent` le da el 38 % del ancho, con tope de 340 |
+| En Mac casi toda la app usaba la letra del sistema, y la lista de Herramientas y los títulos salían a 10 puntos | En macOS Qt trae una letra para cada tipo de control y `app.setFont` no la cambia. Las pruebas no lo veían: usan la ventana simulada | Primera regla `QWidget` en `style.apply`; `scripts/capturas.py` (ventana de verdad) falla si algún control lleva otra letra |
 | El primer arranque hablaba solo en español | Los avisos de los lanzadores estaban escritos fijos | `ClearCut.sh` y `preparar.ps1` miran el idioma del sistema |
 
 Límite conocido: un proyecto de más de 50.000 clips se guarda pero no se vuelve a abrir (`model.MAX_CLIPS`, protección contra

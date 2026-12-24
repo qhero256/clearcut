@@ -57,7 +57,9 @@ def apply(app: QApplication, theme: str = "oscuro") -> None:
         p.setColor(QPalette.ColorGroup.Disabled, rol, QColor(C.faint))
     app.setStyle("Fusion")
     app.setPalette(p)
+    # La primera regla es por macOS: allí setFont() no basta, cada tipo de control trae la letra del sistema.
     app.setStyleSheet(f"""
+QWidget {{ font-family:"Inter"; font-size:13px; }}
 QToolTip {{ background:{C.raised}; color:{C.text}; border:1px solid {C.line}; padding:5px 8px; border-radius:6px; }}
 QLabel[soft="true"] {{ color:{C.soft}; }}
 QLabel[h1="true"] {{ font-size:26px; font-weight:700; }}

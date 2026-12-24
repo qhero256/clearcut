@@ -12,6 +12,8 @@ import base  # noqa: E402  (lo primero: aparta los ajustes y los proyectos de qu
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 from PIL import Image, ImageFilter  # noqa: E402
+from PySide6.QtGui import QFontInfo  # noqa: E402
+from PySide6.QtWidgets import QToolButton, QWidget  # noqa: E402
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else "es"
 FOTOS, VOZ, MUSICA, TITULO = {
@@ -56,6 +58,18 @@ def sonidos(sr=48000):
         yield f
 
 
+def misma_letra(w):
+    """macOS pone su letra, más pequeña, a algunos controles; las pruebas no lo ven: no usan la ventana de verdad."""
+    otras = set()
+    for x in w.findChildren(QWidget):
+        x.ensurePolished()
+        i = QFontInfo(x.font())
+        if i.family() != "Inter" or isinstance(x, QToolButton) and x.property("kind") != "side" and i.pixelSize() != 13:
+            otras.add((type(x).__name__, i.family(), i.pixelSize()))
+    if otras:
+        sys.exit(f"Controles con otra letra: {otras}")
+
+
 def guarda(w, name):
     f = os.path.join(base.TMP, "c.png")
     w.grab().save(f)
@@ -98,5 +112,6 @@ guarda(w, "editor")
 w.go("herramientas")
 base.wait(1500)
 guarda(w, "herramientas")
+misma_letra(w)
 w.leaving = True
 w.close()
