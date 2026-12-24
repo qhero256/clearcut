@@ -100,7 +100,7 @@ class Window(QWidget):
         for w in (self.home, self._editor(), self.tools):
             self.pages.addWidget(w)
         self.tasks = Tasks(self, self.doc, self.jobs, self.player, self.library)
-        pie = panel(row(dialogs.signature(), None, JobBar(self.jobs), gap=10, margins=(14, 3, 10, 3)))
+        pie = panel(row(dialogs.signature(), dialogs.report(), None, JobBar(self.jobs), gap=10, margins=(14, 3, 10, 3)))
         pie.setMinimumHeight(30)
         self.setLayout(col(self._top(), (self.pages, 1), pie, gap=0))
         self._wire()
@@ -809,7 +809,7 @@ def _errors(win: Window):
             with open(f, "w" if viejo else "a", encoding="utf-8") as h:
                 h.write(f"── {time.strftime('%Y-%m-%d %H:%M:%S')} · {about.VERSION}\n{texto}\n")
         with contextlib.suppress(RuntimeError):
-            win.say(t("Algo no salió bien, pero puedes seguir. El detalle quedó en Ayuda › Acerca de."), True)
+            win.say(t("Algo no salió bien, pero puedes seguir. Cuéntamelo con «Reportar un error», abajo; el detalle está en Ayuda › Acerca de."), True)
     sys.excepthook = anota
 
 

@@ -553,8 +553,11 @@ EN = {
     "Guardar": "Save",
     "Guardar proyecto": "Save project",
     "Proyecto de ClearCut": "ClearCut project",
-    "Algo no salió bien, pero puedes seguir. El detalle quedó en Ayuda › Acerca de.":
-        "Something went wrong, but you can go on. The details are in Help › About.",
+    "Algo no salió bien, pero puedes seguir. Cuéntamelo con «Reportar un error», abajo; el detalle está en Ayuda › Acerca de.":
+        "Something went wrong, but you can go on. Tell me with “Report a problem”, below; the details are in Help › About.",
+    "Reportar un error": "Report a problem",
+    "Abre la página de contacto de Qhero. No se envía nada solo: cuentas tú lo que pasó.":
+        "Opens Qhero's contact page. Nothing is sent on its own: you tell what happened.",
     "quedan {n} min": "{n} min left",
     "quedan {n} h": "{n} h left",
     "Ajustes": "Settings",

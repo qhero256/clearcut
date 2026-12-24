@@ -29,6 +29,12 @@ def web(url: str):
         QDesktopServices.openUrl(QUrl(url))
 
 
+def report(kind: str = "ghost") -> QWidget:
+    """El botón de avisar de un fallo: el mismo en el pie, en la ayuda y en «Acerca de»."""
+    return btn(t("Reportar un error"), "flag", lambda: web(about.REPORT), kind,
+               t("Abre la página de contacto de Qhero. No se envía nada solo: cuentas tú lo que pasó."), size=16)
+
+
 def signature() -> QWidget:
     """«Hecho por Qhero · qhero.net», para el pie y las ventanas."""
     q = label("", "soft")
@@ -312,7 +318,7 @@ class AboutDialog(Dialog):
         ini = box(col(None, row(None, logo, None), row(None, label(f"{about.NAME} {about.VERSION}", "h1"), None),
                       row(None, label(t("Edita, limpia la voz, corta silencios y publica. Todo en uno.")), None), row(None, firma, None),
                       row(None, label(f"© {about.YEAR} Qhero (qhero.net) · {t('Licencia MIT')}", "soft"), None), 8,
-                      row(None, btn("qhero.net", "globe", lambda: web(about.SITE)), btn("GitHub", "link", lambda: web(about.REPO)),
+                      row(None, btn("qhero.net", "globe", lambda: web(about.SITE)), btn("GitHub", "link", lambda: web(about.REPO)), report(""),
                           btn(t("Apoyar"), "heart", lambda: DonateDialog(self).exec(), "gold"), None), None, gap=8))
         g = QGridLayout()
         g.setContentsMargins(14, 14, 14, 14)
@@ -386,6 +392,7 @@ class HelpDialog(Dialog):
         self.fill(tabs)
         self.resize(620, 600)
         self.foot.insertWidget(0, btn(t("Acerca de y aviso legal"), "info", lambda: AboutDialog(self).exec(), "ghost"))
+        self.foot.insertWidget(1, report())
         self.button(t("Cerrar"), self.accept, "accent")
 
 

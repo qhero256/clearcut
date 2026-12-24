@@ -11,7 +11,7 @@ import base
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDropEvent, QKeyEvent, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMenu, QScrollArea, QWidget
+from PySide6.QtWidgets import QMenu, QPushButton, QScrollArea, QWidget
 
 from core import settings
 from studio import app as A
@@ -62,6 +62,19 @@ class Window(unittest.TestCase):
         self.w.receive([self.video])
         self.assertTrue(base.until(lambda: self.d.project.duration > 0), "el video no entró")
         base.wait(200)
+
+    def test_report_button(self):
+        """P18: «Reportar un error» está siempre a la vista y abre la página de contacto; lo mismo desde las ventanas."""
+        with mock.patch.object(dialogs.QDesktopServices, "openUrl") as abre:
+            for v in (self.w, dialogs.HelpDialog(self.w), dialogs.AboutDialog(self.w)):
+                v.show()
+                b = next(b for b in v.findChildren(QPushButton) if b.text() == "Reportar un error")
+                for k in ("inicio", "editor", "herramientas") if v is self.w else ("",):
+                    if k:
+                        self.w.go(k)
+                    self.assertTrue(b.isVisible())
+                b.click()
+        self.assertEqual([c.args[0].toString() for c in abre.call_args_list], ["https://qhero.net/contactanos/"] * 3)
 
     def test_keys(self):
         d, w = self.d, self.w
