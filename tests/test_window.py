@@ -110,9 +110,8 @@ class Window(unittest.TestCase):
         self.load()
         self.w.transport.go(0)
         self.key(K.Key_Space)
-        base.wait(1200)
+        self.assertTrue(base.until(lambda: self.d.t > .3), "no avanza")
         self.key(K.Key_Space)
-        self.assertGreater(self.d.t, .3)
         self.assertFalse(self.w.player.playing)
         self.w.fullscreen()
         self.assertTrue(base.until(lambda: self.w.full is not None and self.w.full.img is not None, 4000))
@@ -326,14 +325,17 @@ class Window(unittest.TestCase):
     def test_paused_picture_gets_sharp(self):
         """Lo que se pinta pequeño para ir rápido (mover el cursor) se repite entero en cuanto se para."""
         self.load()
-        anchos = []
-        self.w.player.frame.connect(lambda im, s: anchos.append(im.width()))
-        self.w.player.seek(2.0, quick=True)
-        base.wait(900)
-        self.assertLess(min(anchos), anchos[-1])      # la primera puede ser aún la de abrir el video
-        n = len(anchos)
+        vistas = []                     # (ancho, segundo); se espera a verlas, no un tiempo fijo: hay equipos lentos
+        self.w.player.frame.connect(lambda im, s: vistas.append((im.width(), round(s, 2))))
+        self.w.timeline.seek.emit(2.0, True)
+
+        def nitida():
+            anchos = [w for w, s in vistas if s == 2]
+            return anchos and anchos[-1] > min(anchos)
+        self.assertTrue(base.until(nitida), f"no volvió a pintarse entera: {vistas}")
+        n = len(vistas)
         base.wait(500)
-        self.assertEqual(len(anchos), n, "quieto, no debe seguir pintando")
+        self.assertEqual(len(vistas), n, "quieto, no debe seguir pintando")
 
     def test_proposed_name(self):
         """Al exportar se propone el nombre del primer video, no «Mi video» para todos."""
