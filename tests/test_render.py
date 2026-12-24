@@ -11,6 +11,7 @@ import numpy as np
 
 from studio.audio import AudioReader
 from studio.compositor import Compositor
+from studio.fonts import load_fonts
 from studio.media import FramePool
 from studio.model import Clip, Project
 from studio.render import Export, export
@@ -48,6 +49,7 @@ def con_pitidos():
 class Render(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        load_fonts()        # como la app y el proceso que exporta
         cls.src = con_pitidos()
 
     def lee(self, f):

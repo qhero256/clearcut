@@ -258,6 +258,7 @@ silenciosos.
 |---------|-----------|------------|
 | **En Windows el video exportado llevaba otra letra y cuadrados en vez de emojis, chino o árabe** (al editar se veía bien) | El proceso que exporta usaba `QT_QPA_PLATFORM=offscreen`, que en Windows solo conoce las letras propias de la app. En Linux y Mac sale idéntico (medido) | `worker.py` no lo pone en Windows; `test_exported_letters_are_the_ones_you_saw` compara el archivo exportado con la vista previa |
 | En Windows ❤️ salía rayado y ⭐ sin color | Allí un emoji en color también tiene contorno, y se rellenaba como una letra | `compositor._in_color`: se mira el color, no el contorno |
+| En Mac, un texto con emojis podía exportarse un poco corrido respecto a la vista previa | El ancho del emoji (1,00 o 1,08 de su tamaño) dependía de qué textos se habían dibujado antes en ese proceso | `fonts.load_fonts` fija «Apple Color Emoji» (medido en 8 casos: siempre 1,00) |
 | Con DirectX 12 o NVIDIA, el botón «Usar mi tarjeta gráfica» salía sin texto | Nacía sin texto y `style.btn` le fijaba el tamaño de un botón de solo icono | Nace con «…»; `test_english` abre los ajustes con una gráfica simulada |
 | Ventanas con el último renglón cortado | Qt no agranda una ventana ya abierta cuando un texto ocupa más líneas | `forms.Dialog.event` la hace crecer hasta lo que mide |
 | A 1024 px (o con Windows agrandado) «Limpiar y cortar» quedaba tapado por la derecha | El panel de la prueba medía siempre 340 px | `Tool.resizeEvent` le da el 38 % del ancho, con tope de 340 |

@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-83 archivos · 22143 líneas de código.
+83 archivos · 22148 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -24,7 +24,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/studio/compositor.py` | 528 | Une las pistas en una imagen. La MISMA función pinta la vista previa y el video |
 | `AutoSuite/studio/dialogs.py` | 507 | Ventanas de la app: exportar, apoyar, acerca de, ajustes, ayuda y desinstalar |
 | `AutoSuite/studio/doc.py` | 590 | El proyecto abierto y todo lo que se puede hacer con él |
-| `AutoSuite/studio/fonts.py` | 28 | Tipos de letra que vienen con la app (libres, OFL): iguales en Windows, Linux y macOS |
+| `AutoSuite/studio/fonts.py` | 31 | Tipos de letra que vienen con la app (libres, OFL): iguales en Windows, Linux y macOS |
 | `AutoSuite/studio/forms.py` | 393 | Formularios y ventanas: se describen con una lista de campos y salen solos |
 | `AutoSuite/studio/fx.py` | 507 | Animaciones y transiciones: el catálogo y cómo se dibuja cada una |
 | `AutoSuite/studio/home.py` | 113 | La pantalla de inicio: empezar un video, usar una herramienta suelta o seguir un proyecto |
@@ -100,7 +100,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tests/test_english.py` | 169 | Abre la app entera en inglés: nada en español en pantalla y ningún texto cortado.  python tests/test_english.py |
 | `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
 | `tests/test_model.py` | 118 | Reglas de edición del proyecto. Todas las pruebas: scripts/probar.sh |
-| `tests/test_render.py` | 309 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
+| `tests/test_render.py` | 311 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
 | `tests/test_tasks.py` | 520 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
 | `tests/test_timeline.py` | 287 | Línea de tiempo y documento: el ratón hace lo que se espera y todo se deshace.  python tests/test_timeline.py |
 | `tests/test_tools.py` | 170 | Las herramientas de la página «Herramientas»: prueba corta, proceso entero y resultado.  python tests/test_tools.py |

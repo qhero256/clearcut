@@ -2,6 +2,7 @@
 
 import functools
 import os
+import sys
 
 from PySide6.QtGui import QFontDatabase
 
@@ -17,6 +18,8 @@ def load_fonts() -> tuple[str, ...]:
         if n.endswith(".ttf"):
             i = QFontDatabase.addApplicationFont(os.path.join(DIR, n))
             out += QFontDatabase.applicationFontFamilies(i) if i >= 0 else []
+    if sys.platform == "darwin":        # sin decirlo, el ancho de un emoji cambia según qué texto se dibujó antes (medido)
+        QFontDatabase.setApplicationEmojiFontFamilies(["Apple Color Emoji"])
     return tuple(f for f in dict.fromkeys(out) if not f.endswith(" Thin"))
 
 

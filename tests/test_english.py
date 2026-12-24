@@ -161,7 +161,7 @@ class English(unittest.TestCase):
     def test_zz_all_translated(self):
         """Va la última: todo lo que las otras pidieron traducir tiene su inglés."""
         self.maxDiff = None
-        propios = {"503", "una\ndos", self.v, self.s, self.f}
+        propios = {"503", "una\ndos", self.v, self.s, self.f, *QFontDatabase.families()}       # Mac descubre letras sobre la marcha
         self.assertEqual(sorted(k[:80] for k in FALTAN if k not in propios | set(EN.values()) | DEJAR), [])
 
 
