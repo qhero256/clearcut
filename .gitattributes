@@ -1,0 +1,23 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.ogg binary
+*.so* binary
+*.ipynb -diff linguist-documentation
+
+# Lo que no hace falta para usar ClearCut no va en los archivos de cada versión (los que baja el instalador)
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/Legacy export-ignore
+/docs export-ignore
+/scripts export-ignore
+/tests export-ignore
+/tools export-ignore
+/install.sh export-ignore
+/install.ps1 export-ignore
+/uninstall.sh export-ignore
+/uninstall.ps1 export-ignore

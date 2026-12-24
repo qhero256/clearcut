@@ -1,265 +1,207 @@
-# 🎬 Qhero ClearCut v3.40 (Total Control Edition)
+<div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10.8-blue?style=for-the-badge&logo=python)
-![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green?style=for-the-badge&logo=ffmpeg)
-![Status](https://img.shields.io/badge/Status-Stable-success?style=for-the-badge)
+### 🇬🇧 English &nbsp;·&nbsp; [🇪🇸 Español](README.es.md)
 
----
+<img src="AutoSuite/assets/icon.png" width="110" alt="ClearCut logo">
 
-## 🇪🇸 Descripción en Español
+# ClearCut
 
-**Qhero ClearCut** es una herramienta automatizada de post-producción de video y audio diseñada para creadores de contenido. Transforma grabaciones "crudas" en material listo para publicar (Broadcast Quality) mediante el uso de Inteligencia Artificial y procesamiento de señal digital (DSP).
+### Edit your videos, clean your voice and cut the silences. One app, for free.
 
-Esta herramienta no solo corta los silencios automáticamente, sino que limpia, nivela, ecualiza y masteriza tu voz para que suene como un locutor de radio, solucionando además problemas técnicos de video como pantallas negras o desincronización.
+Video editor · Voice cleaning · Silence remover · Subtitles · Music that fits · Vertical videos
 
----
+Made by **Qhero** · [qhero.net](https://qhero.net) · [License and credits](#-privacy-license-and-credits)
 
-## 🚀 Características Principales
+[![Download](https://img.shields.io/github/v/release/qhero256/ClearCut?label=download&color=2bd4d9)](https://github.com/qhero256/ClearCut/releases/latest)
+[![Tests](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/qhero256/ClearCut/actions/workflows/pruebas.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ed573.svg)](LICENSE)
+![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-f5a524.svg)
 
-* **✂️ Edición Automática (Jump-cuts):** Detecta y elimina silencios basándose en el volumen de tu voz.
-* **🧠 Limpieza con IA (DeepFilterNet):** Elimina ruidos de fondo complejos (ventiladores, tecleo, tráfico) sin dañar la voz.
-* **🎛️ Masterización DSP "Broadcast":** Cadena de efectos profesional integrada:
-    * *Voice Deepener:* Añade cuerpo y autoridad.
-    * *Surgical EQ:* Elimina el sonido de "caja" o habitación pequeña.
-    * *De-Esser:* Suaviza las "S" y "Ch" molestas.
-    * *Voice Leveler:* Mantiene el volumen de voz constante.
-    * *Noise Gate:* Silencio absoluto digital cuando no hablas.
-* **🛡️ Video Bulletproof:** Convierte videos con tasa de cuadros variable (VFR) a 30fps constantes (H.264) para evitar errores de renderizado y pantallas negras.
-* **🔀 Modo "Selective Master":** Interruptor para elegir entre **Solo Cortes** (sin tocar el audio) o **Procesamiento Completo**.
-* **🌍 Universal:** Soporta casi cualquier formato de entrada (`.mp4`, `.mkv`, `.mov`, `.mp3`, `.wav`, etc.).
+**[⚡ Install it](#-install-clearcut) · [🎬 Your first video](#-your-first-video) · [🧹 Remove it](#-remove-it-as-if-it-had-never-been-there) · [💛 Support](https://qhero.net/donaciones/)**
+
+<img src="docs/img/editor-en.jpg" width="900" alt="The ClearCut editor: library, preview, properties and timeline">
+
+</div>
 
 ---
 
-## 🛠️ Requisitos Previos (Instalación)
+## 🤔 What is ClearCut?
 
-Para usar este script, necesitas instalar algunas herramientas en tu computadora. Sigue estos pasos según tu sistema operativo.
+A video editor for people who want to **publish**, not to study a manual:
 
-### 1. Python (El Motor)
-Este script está optimizado para **Python 3.10.x**. Versiones muy nuevas (como 3.12) pueden tener conflictos con librerías de audio.
-* **Windows/Mac/Linux:** Descarga Python 3.10.8 desde [python.org](https://www.python.org/downloads/release/python-3108/).
-* ⚠️ **Importante al instalar en Windows:** Marca la casilla **"Add Python to PATH"** antes de dar clic en instalar.
+1. Drop your clips into the window.
+2. Press one button to remove the silences and another to clean the voice.
+3. Add a title and a song, and export.
 
-### 2. FFmpeg (El Procesador Multimedia)
-Es vital para leer y escribir video. Sin esto, el script no funcionará.
+Everything happens **on your computer**: no account, no watermark, no time limit, and nothing is uploaded.
 
-* **Windows:**
-    1.  Descarga la "full build" desde [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
-    2.  Descomprime la carpeta y renómbrala a `ffmpeg`. Muévela a `C:\ffmpeg`.
-    3.  Abre "Editar las variables de entorno del sistema" en Windows.
-    4.  Ve a "Variables de entorno" -> Busca la variable `Path` en "Variables del sistema" -> "Editar" -> "Nuevo".
-    5.  Escribe: `C:\ffmpeg\bin` y guarda todo.
-* **Mac (usando Homebrew):**
-    * Abre la terminal y escribe: `brew install ffmpeg`
-* **Linux (Ubuntu/Debian):**
-    * Abre la terminal y escribe: `sudo apt update && sudo apt install ffmpeg`
+## ⚡ Install ClearCut
 
-### 3. Git
-* Descarga e instala desde [git-scm.com](https://git-scm.com/).
+It takes a few minutes and works the same way on the three systems: it goes into **your user folder**, asks for no
+administrator password and does not touch the Python you may already have.
 
-### 4. Editor de Código
-Recomendamos **Visual Studio Code (VS Code)**.
-1.  Descárgalo [aquí](https://code.visualstudio.com/).
-2.  Instala la extensión de **Python** y la extensión de **Jupyter** dentro de VS Code.
+### Option 1: one command
 
----
+<table>
+<tr><th>🪟 Windows</th><td>
 
-## 📦 Instalación de Librerías
+Right-click the **Start** button › **Terminal** (or **Windows PowerShell**), paste this and press <kbd>Enter</kbd>:
 
-Una vez instalado Python, abre tu terminal (o CMD) e instala las dependencias necesarias copiando y pegando este comando:
-
-```bash
-pip install rich auto-editor deepfilternet numpy soundfile torch torchaudio
+```powershell
+irm https://raw.githubusercontent.com/qhero256/ClearCut/main/install.ps1 | iex
 ```
 
-⚠️ Nota: Si tienes tarjeta gráfica NVIDIA, se recomienda instalar la versión de PyTorch con CUDA para que la IA vuele (aunque el script funciona en CPU).
+</td></tr>
+<tr><th>🍎 macOS</th><td>
 
----
-
-## ⚙️ Configuración y Uso
-El script está diseñado como un Jupyter Notebook (.ipynb).
-
-1. Abre el archivo Qhero ClearCut v3.40.ipynb en VS Code o Jupyter Lab.
-2. Dirígete a la celda "🎛️ ZONA DE CONFIGURACIÓN MAESTRA" al inicio del script.
-3. Modifica los parámetros según tu necesidad:
+Open **Terminal** (<kbd>Cmd</kbd>+<kbd>Space</kbd>, type *Terminal*), paste this and press <kbd>Enter</kbd>:
 
 ```bash
-CONFIG = {
-    # MODO DE OPERACIÓN:
-    # True = Solo corta silencios (Rápido, audio original).
-    # False = Aplica IA, EQ, Compresión y Cortes (Calidad Pro).
-    "SOLO_CORTES": False,
-
-    # RUTA DEL ARCHIVO (Video o Audio):
-    "ARCHIVO": r"C:\Tus_Documentos\Videos\mi_grabacion.mp4",
-
-    # AJUSTES DE AUDIO (Ejemplos):
-    "HIGHPASS_FREQ": "115",      # Cortar graves (moto, golpes)
-    "GATE_THRESHOLD": "-35dB",   # Nivel para silenciar fondo
-    "DEESSER_INTENSITY": "0.4",  # Suavizar 'S'
-
-    # CALIDAD DE VIDEO:
-    "VIDEO_CRF": "20",           # Calidad (18=Cine, 23=YouTube)
-    "VIDEO_FPS": "30",           # FPS fijos para evitar errores
-}
+curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
 ```
-4. Ejecuta la celda del script (Botón "Play" o Shift + Enter).
-5. Verás un Dashboard visual indicando el progreso.
-6. Al finalizar, el archivo se guardará en la misma carpeta con el sufijo _V40_Master.mp4.
 
----
+</td></tr>
+<tr><th>🐧 Linux</th><td>
 
-### ☁️ Ejecución en Google Colab
-Si no tienes una PC potente, puedes ejecutar esto en la nube de Google.
-
-1. Sube el archivo .ipynb a Google Colab.
-2. Crea una celda al principio e instala las dependencias del sistema linux de Colab:
+Open a terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>), paste this with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>
+and press <kbd>Enter</kbd>:
 
 ```bash
-!apt-get install ffmpeg
-!pip install rich auto-editor deepfilternet numpy soundfile torch torchaudio
-```
-3. Sube tu video a la carpeta de archivos de Colab.
-4. Cambia la ruta en CONFIG (ej: "/content/mi_video.mp4").
-5. Ejecuta el script.
-
----
-
-### 📝 Créditos
-Desarrollado para optimizar flujos de trabajo de creación de contenido. Basado en tecnologías Open Source: Auto-Editor, DeepFilterNet y FFmpeg.
-
----
-
-⚠️ Disclaimer: 
-Este script realiza cambios permanentes en el archivo de salida. Siempre conserva una copia de seguridad de tu archivo original.
-
----
-
-## 🇬🇧 Description in English
-
-**Qhero ClearCut** is an automated video and audio post-production tool designed for content creators. It transforms "raw" recordings into publish-ready material (Broadcast Quality) by using Artificial Intelligence and digital signal processing (DSP).
-
-This tool not only cuts silences automatically, but also cleans, levels, equalizes, and masters your voice so it sounds like a radio announcer—while also fixing technical video issues such as black screens or desynchronization.
-
----
-
-## 🚀 Key Features
-
-* **✂️ Automatic Editing (Jump-cuts):** Detects and removes silences based on your voice volume.
-* **🧠 AI Cleanup (DeepFilterNet):** Removes complex background noise (fans, typing, traffic) without harming the voice.
-* **🎛️ "Broadcast" DSP Mastering:** Built-in professional effects chain:
-    * *Voice Deepener:* Adds body and authority.
-    * *Surgical EQ:* Removes the "boxy" or small-room sound.
-    * *De-Esser:* Softens harsh "S" and "Ch" sounds.
-    * *Voice Leveler:* Keeps voice volume consistent.
-    * *Noise Gate:* Total digital silence when you're not speaking.
-* **🛡️ Video Bulletproof:** Converts variable frame rate (VFR) videos to constant 30fps (H.264) to prevent rendering errors and black screens.
-* **🔀 "Selective Master" Mode:** Toggle to choose between **Cuts Only** (without touching the audio) or **Full Processing**.
-* **🌍 Universal:** Supports almost any input format (`.mp4`, `.mkv`, `.mov`, `.mp3`, `.wav`, etc.).
-
----
-
-## 🛠️ Prerequisites (Installation)
-
-To use this script, you need to install a few tools on your computer. Follow these steps depending on your operating system.
-
-### 1. Python (The Engine)
-This script is optimized for **Python 3.10.x**. Very new versions (like 3.12) may conflict with audio libraries.
-* **Windows/Mac/Linux:** Download Python 3.10.8 from [python.org](https://www.python.org/downloads/release/python-3108/).
-* ⚠️ **Important when installing on Windows:** Check **"Add Python to PATH"** before clicking install.
-
-### 2. FFmpeg (The Multimedia Processor)
-It’s vital for reading and writing video. Without this, the script will not work.
-
-* **Windows:**
-    1.  Download the "full build" from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
-    2.  Extract the folder and rename it to `ffmpeg`. Move it to `C:\ffmpeg`.
-    3.  Open "Edit the system environment variables" on Windows.
-    4.  Go to "Environment Variables" -> Find the `Path` variable in "System variables" -> "Edit" -> "New".
-    5.  Type: `C:\ffmpeg\bin` and save everything.
-* **Mac (using Homebrew):**
-    * Open Terminal and run: `brew install ffmpeg`
-* **Linux (Ubuntu/Debian):**
-    * Open Terminal and run: `sudo apt update && sudo apt install ffmpeg`
-
-### 3. Git
-* Download and install it from [git-scm.com](https://git-scm.com/).
-
-### 4. Code Editor
-We recommend **Visual Studio Code (VS Code)**.
-1.  Download it [here](https://code.visualstudio.com/).
-2.  Install the **Python** extension and the **Jupyter** extension inside VS Code.
-
----
-
-## 📦 Installing Libraries
-
-Once Python is installed, open your terminal (or CMD) and install the required dependencies by copying and pasting this command:
-
-```bash
-pip install rich auto-editor deepfilternet numpy soundfile torch torchaudio
+curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/install.sh | sh
 ```
 
-⚠️ Note: If you have an NVIDIA graphics card, it’s recommended to install the PyTorch build with CUDA so the AI flies (although the script works on CPU).
+</td></tr>
+</table>
 
----
+ClearCut opens by itself when it finishes, and stays in your applications menu. 🎉
+**To update it**, run the same line again: your settings and projects are kept.
 
-## ⚙️ Configuration and Usage
-The script is designed as a Jupyter Notebook (.ipynb).
+> [!TIP]
+> Like to read a script before running it? Here they are: [install.sh](install.sh) · [install.ps1](install.ps1). They download
+> this version over HTTPS and check its SHA-256 sum before using it.
 
-1. Open the file Qhero ClearCut v3.40.ipynb in VS Code or Jupyter Lab.
-2. Go to the cell "🎛️ ZONA DE CONFIGURACIÓN MAESTRA" at the start of the script.
-3. Modify the parameters as needed:
+### Option 2: download it
 
-```bash
-CONFIG = {
-    # OPERATION MODE:
-    # True = Only cut silences (Fast, original audio).
-    # False = Apply AI, EQ, Compression and Cuts (Pro Quality).
-    "SOLO_CORTES": False,
+1. **[⬇ Download ClearCut 5.0 (ZIP)](https://github.com/qhero256/ClearCut/releases/download/v5.0/ClearCut-5.0.zip)** and unzip it wherever you want to keep it.
+2. Open the file for your system:
 
-    # FILE PATH (Video or Audio):
-    "ARCHIVO": r"C:\Tus_Documentos\Videos\mi_grabacion.mp4",
+| System | Open | If it complains the first time |
+|---|---|---|
+| 🪟 **Windows** | `ClearCut.bat` | «Windows protected your PC»: **More info › Run anyway** |
+| 🍎 **macOS** | `ClearCut.command` | System Settings › Privacy & Security › **Open Anyway** |
+| 🐧 **Linux** | `ClearCut.sh` | If it opens as text: right-click › **Run as a program**, or `bash ClearCut.sh` in a terminal |
 
-    # AUDIO SETTINGS (Examples):
-    "HIGHPASS_FREQ": "115",      # Cut low end (motorbike, bumps)
-    "GATE_THRESHOLD": "-35dB",   # Level to silence background
-    "DEESSER_INTENSITY": "0.4",  # Soften 'S'
+> [!NOTE]
+> Those warnings appear because ClearCut is not signed with a paid certificate. With the command of option 1 they do not appear.
 
-    # VIDEO QUALITY:
-    "VIDEO_CRF": "20",           # Quality (18=Cinema, 23=YouTube)
-    "VIDEO_FPS": "30",           # Fixed FPS to avoid errors
-}
-```
-4. Run the script cell (Play button or Shift + Enter).
-5. You’ll see a visual Dashboard indicating progress.
-6. When finished, the file will be saved in the same folder with the suffix _V40_Master.mp4.
+<details><summary><b>What does my computer need?</b></summary>
 
----
+| | Minimum | Comfortable |
+|---|---|---|
+| System | Windows 10 or 11 (64-bit), macOS 14 or later, Linux from 2022 on (Ubuntu 22.04, Mint 21, Debian 12, Fedora 35…) | |
+| Processor | 2 cores | 4 cores or more |
+| Memory | 4 GB | 8 GB (16 GB for the AI modules) |
+| Disk | 1.5 GB | plus your videos, and up to 5 GB if you install every AI module |
 
-### ☁️ Running on Google Colab
-If you don’t have a powerful PC, you can run this on Google’s cloud.
+Internet is needed the first time only (about 300 MB) and to download AI modules. On a modest computer choose **Light** in
+Settings: the preview loses sharpness, but the final video comes out just as good.
 
-1. Upload the .ipynb file to Google Colab.
-2. Create a cell at the top and install Colab’s Linux system dependencies:
+</details>
 
-```bash
-!apt-get install ffmpeg
-!pip install rich auto-editor deepfilternet numpy soundfile torch torchaudio
-```
-3. Upload your video to Colab’s file folder.
-4. Change the path in CONFIG (e.g.: "/content/mi_video.mp4").
-5. Run the script.
+## 🎬 Your first video
 
----
+1. **New video**, and drag your clips into the window. They line up one after another.
+2. Select a clip and press **Assistants › Remove silences**, then **Clean up the voice**.
+3. Add a title from **Text** and a song from **Audio**. **Lower music under speech** does the mixing.
+4. **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
-### 📝 Credits
-Developed to optimize content creation workflows. Based on Open Source technologies: Auto-Editor, DeepFilterNet and FFmpeg.
+## ✨ What it does
 
----
+| | |
+|---|---|
+| ✂️ **Edit** | As many tracks as you need, snapping, split, trim, speed, reverse, markers and undo. Record your voice while you watch the video |
+| 🎞️ **Animate** | 44 transitions, 24 in/out animations, 11 loops, and keyframes for position, size, rotation, opacity and volume |
+| 🎨 **Decorate** | 21 color filters, 13 effects, green screen, blend modes, crop and blurred background |
+| 🔤 **Explain** | 19 text styles, arrows, speech bubbles, blur or pixelate an area, spotlight, magnifier and 12 sound effects |
+| 💬 **Subtitle** | Type them, or open an `.srt` or `.vtt` file. They are saved as `.srt` too when you export |
+| 🪄 **Assistants** | One click on a clip: remove silences · clean up the voice · lower music under speech · fit the music to the video · vertical version · freeze this moment |
+| 📤 **Export** | MP4 (H.264, HEVC, AV1), WebM, MOV ProRes, GIF, MP3 or WAV |
 
-⚠️ Disclaimer: 
-This script makes permanent changes to the output file. Always keep a backup copy of your original file.
+### 🧰 Quick tools, without opening the editor
 
----
+<img src="docs/img/herramientas-en.jpg" width="900" alt="The Tools page: clean and cut, subtitles, split tracks, music length, looping video, resolution and photo size">
 
-Made with ❤️ by [Qhero](https://www.qhero.net)
+### 🧠 AI modules, only if you want them
+
+For computers that can handle them: automatic subtitles, background removal without a green screen, voice and music separation,
+and better resolution. Each one is downloaded only when you ask for it, works without internet afterwards and uses your graphics
+card if it can. They come switched off.
+
+<details><summary><b>⌨️ Keyboard shortcuts</b></summary>
+
+| Action | Key |
+|---|---|
+| Play or pause | Space |
+| Split at the cursor | S |
+| Remove what is left / right of the cursor | Q / W |
+| Delete | Del |
+| Undo · Redo | Ctrl+Z · Ctrl+Y |
+| Copy · Cut · Paste · Duplicate | Ctrl+C · Ctrl+X · Ctrl+V · Ctrl+D |
+| One frame / one second | ← → / Shift+← → |
+| Previous · next cut | ↑ · ↓ |
+| Marker · See the whole project | M · 0 |
+| Save · Export · Help | Ctrl+S · Ctrl+E · F1 |
+
+On a Mac, use <kbd>Cmd</kbd> instead of Ctrl.
+
+</details>
+
+## 🧹 Remove it, as if it had never been there
+
+**From the app:** Settings › **Uninstall ClearCut…**
+
+**Or with one command**, even if the app no longer opens:
+
+| System | Command |
+|---|---|
+| 🪟 **Windows** | `irm https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.ps1 \| iex` |
+| 🍎 **macOS** and 🐧 **Linux** | `curl -fsSL https://raw.githubusercontent.com/qhero256/ClearCut/main/uninstall.sh \| sh` |
+
+It removes the program, its own Python, the AI modules, the settings, the temporary files and the menu shortcut. **Your videos and
+projects are never touched**, and if you had one unsaved, it is left in your user folder. If you downloaded the ZIP, delete that
+folder too.
+
+## 🆘 If something goes wrong
+
+| What happens | What to do |
+|---|---|
+| «Could not download» while installing | Check the connection and run it again: it continues where it left off |
+| It does not open on Linux | Open a terminal in its folder and run `bash ClearCut.sh`: it says what is missing |
+| The preview stutters | Settings › **Light**. The exported video is not affected |
+| The first words after a pause get cut | In **Remove silences**, raise the air left around each cut |
+| A clip says «Not found» | The file was moved or renamed: right-click it in the library and replace it |
+| It closed suddenly | Open it again: it offers to recover the project (it saves itself every few seconds) |
+
+Something else? [Tell us here](https://github.com/qhero256/ClearCut/issues). For a security problem, see [SECURITY.md](SECURITY.md).
+
+> [!NOTE]
+> Every version is installed, opened, tested and removed automatically on Windows, macOS and Linux before it is published. Daily
+> use by a real person has only been on Linux so far: if something looks odd on Windows or macOS, please tell us.
+
+## 🔒 Privacy, license and credits
+
+- **Privacy:** no accounts, no statistics, no telemetry. It only goes online to download what you ask for.
+- **License:** [MIT](LICENSE) © 2026 [Qhero](https://qhero.net). You can use it for paid work; what you make with it is yours.
+- **Built with** Qt, FFmpeg, PyAV, DeepFilterNet and other free projects: the full list, with their licenses, is in
+  [TERCEROS.md](TERCEROS.md).
+- Provided «as is», without warranty. Use only material you have the rights to. Windows, macOS, YouTube and the other names belong
+  to their owners, who have no relation to ClearCut.
+
+<div align="center">
+
+### 💛 Does ClearCut save you time? [You can support it here](https://qhero.net/donaciones/)
+
+<sub>**For developers** (in Spanish): [Map](docs/MAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Rules](docs/REGLAS.md) ·
+[Changelog](docs/CHANGELOG.md) · [Security](docs/SEGURIDAD.md) · tests: `bash scripts/probar.sh`</sub>
+
+</div>

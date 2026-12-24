@@ -1,0 +1,32 @@
+# ── Lo que crea la app sola (NUNCA subir a GitHub) ─────────────────────────
+# Restos de la v4.45: la v5.0 guarda lo suyo en la carpeta de datos del usuario.
+AutoSuite/.venv/
+AutoSuite/.tools/
+AutoSuite/.lang
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ── Medios de prueba ───────────────────────────────────────────────────────
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.wav
+*.mp3
+*.flac
+*.m4a
+
+# ── Sistema operativo ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editores ───────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
