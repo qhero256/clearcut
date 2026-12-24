@@ -127,7 +127,7 @@ class FileBox(QFrame):
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.ic, self.name = QLabel(), label("", "" if small else "h3")
         self.empty = hint or t("Suéltalo aquí o pulsa para buscarlo")
-        self.hint = label("", "soft")
+        self.hint = label("", "soft", True)
         self.name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.x = btn("", "close", lambda: self.set(""), "ghost", t("Quitar"))

@@ -3,6 +3,7 @@ Abre la app entera en otro idioma: nada en español en pantalla y ningún texto 
 
     python tests/test_languages.py          en inglés
     CC_LANG=ar python tests/test_languages.py       en el que se diga; `CC_LANG=todos`, los trece
+    CC_ANCHO=125 …                          con las letras un 25 % más anchas: en Windows lo son, y lo que aquí cabe justo allí se corta
 """
 import os
 import re
@@ -23,9 +24,12 @@ from PySide6.QtWidgets import (QAbstractButton, QComboBox, QLabel, QLineEdit, QP
 from core import i18n, performance, settings
 
 LANG = os.environ.get("CC_LANG", "en")
+ANCHO = int(os.environ.get("CC_ANCHO", 0))
 if LANG == "todos":     # cada idioma, en su proceso: la app solo abre uno
     def uno(x):
-        return x, subprocess.run([sys.executable, *sys.argv], env=os.environ | {"CC_LANG": x}, capture_output=True, encoding="utf-8", errors="replace")
+        ancho = ANCHO or (sys.platform == "linux" and (135 if x in ("ar", "fa", "hi") else 108))    # las que pone el sistema varían más
+        return x, subprocess.run([sys.executable, *sys.argv], env=os.environ | {"CC_LANG": x, "CC_ANCHO": str(int(ancho))},
+                                 capture_output=True, encoding="utf-8", errors="replace")
 
     mal = []
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as e:
@@ -88,6 +92,11 @@ def texts(w: QWidget):
 class Language(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if ANCHO:
+            f = base.app.font()
+            f.setStretch(ANCHO)
+            base.app.setFont(f)
+            base.app.setStyleSheet(base.app.styleSheet() + " ")      # con el mismo texto Qt no vuelve a mirar la letra
         cls.w = A.Window()
         cls.w.resize(1366, 720)
         cls.w.show()
@@ -104,6 +113,7 @@ class Language(unittest.TestCase):
         malos, cortos = set(), set()
         for x, s in texts(w):
             s = s.strip()
+            s = s if s in DEJAR else s.replace("\n", " ")      # los paneles parten en dos líneas lo que no cabe
             if s and s not in DEJAR and (WORDS.get(s, s) != s or ES.search(s)):
                 malos.add(s[:90])
         for x in w.findChildren(QWidget):

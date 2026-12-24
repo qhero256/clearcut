@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QColorDialog, QCom
                                QGridLayout, QHBoxLayout, QLabel, QLayout, QMenu, QPushButton, QScrollArea, QSlider, QToolButton, QVBoxLayout, QWidget, QWidgetAction)
 
 from core.i18n import RTL, get_lang, t
+from studio.fonts import BREAK
 
 THEMES = {
     "oscuro": dict(bg="#0c0f14", panel="#141920", raised="#1c232d", hover="#27303d", line="#252d39", text="#eaeff6",
@@ -209,6 +210,7 @@ _I = {
     "info": "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5.500M12 7.700h.01", "full": "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
     "more": "M5.5 12h.01M12 12h.01M18.5 12h.01", "copy": "M8 8h12v12H8zM16 8V4H4v12h4", "loop": "M4 11a7 7 0 0112-4.500L19 9M19 4v5h-5M20 13a7 7 0 01-12 4.500L5 15M5 20v-5h5",
     "marker": "M6 3.500h12v11l-6 6-6-6z", "resize": "M4 14v6h6M20 10V4h-6M4 20l6.5-6.500M20 4l-6.5 6.5", "wave": "M3 12h1.500M7.5 8v8M11 4v16M14.5 8v8M18 10.500v3M21 12h.01",
+    "al_left": "M4 6h16M4 12h10M4 18h13", "al_center": "M4 6h16M7 12h10M5.500 18h13", "al_right": "M4 6h16M10 12h10M7 18h13",
     "silence": "M3 10v4M6.5 7v10M10 12h4M17.5 7v10M21 10v4", "grid": "M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16",
     "crop": "M7 2.500V17h14.500M2.5 7H17v14.5", "flip": "M12 3v18M9 7L3.5 17H9zM15 7l5.5 10H15z", "rotate": "M19 12a7 7 0 11-2-5l2.5 2.500M19.5 4v5.500H14",
     "star": "M12 3.500l2.600 5.5 6 .8-4.400 4.200 1.100 6L12 17l-5.300 3 1.100-6L3.400 9.800l6-.8z", "search": "M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.500L21 21",
@@ -325,8 +327,52 @@ def box(layout) -> QWidget:
     return w
 
 
+def _halve(s: str) -> str:
+    """El texto en dos líneas lo más parejas posible; "" si no se puede."""
+    cortes = [i for i, x in enumerate(s) if x == " "] or [x.start() for x in BREAK.finditer(s)]      # chino y japonés, sin espacios
+    if not cortes or "\n" in s or "<" in s:
+        return ""
+    i = min(cortes, key=lambda i: abs(i - len(s) / 2))
+    return s[:i] + "\n" + s[i:].lstrip()
+
+
+class _Scroll(QScrollArea):
+    """
+    Panel que no se ensancha con el idioma ni con la letra del sistema (en Windows sale más ancha): si algo no cabe, parte en dos
+    líneas el texto más largo de donde no cabe.
+    """
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._fit()
+
+    def eventFilter(self, o, e):
+        r = super().eventFilter(o, e)
+        if e.type() == QEvent.Type.LayoutRequest and o is self.widget():
+            self._fit()
+        return r
+
+    def _fit(self):
+        w = self.widget()
+        while w and self.isVisible() and (sobra := w.minimumSizeHint().width() - self.viewport().width()) > 0:
+            x = w
+            while hijos := [h for h in x.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
+                            if not h.isHidden() and h.minimumSizeHint().width() > x.minimumSizeHint().width() - max(sobra, 40)]:
+                x = max(hijos, key=lambda h: h.minimumSizeHint().width())
+            largos = [h for h in (x, *x.findChildren(QWidget)) if isinstance(h, (QAbstractButton, QLabel)) and not h.isHidden()
+                      and not (isinstance(h, QLabel) and h.wordWrap()) and _halve(h.text())]
+            if not largos:
+                break
+            x = max(largos, key=lambda h: h.fontMetrics().horizontalAdvance(h.text()))
+            x.setText(_halve(x.text()))
+            for q in w.findChildren(QWidget):
+                if q.layout():
+                    q.layout().invalidate()
+            w.layout().invalidate()
+
+
 def scroll(w: QWidget) -> QScrollArea:
-    s = QScrollArea()
+    s = _Scroll()
     s.setWidgetResizable(True)
     s.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     s.setWidget(w)
@@ -559,6 +605,10 @@ class Segment(QFrame):
             b.clicked.connect(lambda _=0, k=k: (self.set(k), self.picked.emit(k)))
             lay.addWidget(b, 1)
             self.b[k] = b
+        pide = [b.sizeHint().width() for b in self.b.values()]
+        if max(pide, default=0) * len(pide) > 280:      # si a partes iguales no caben, a cada uno según lo que ocupa su palabra
+            for i, x in enumerate(pide):
+                lay.setStretch(i, x)
         self.setLayout(lay)
         self.set(value)
         if on:

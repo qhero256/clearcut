@@ -12,11 +12,12 @@ import unicodedata
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt
-from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QImage, QLinearGradient, QPainter, QPainterPath, QPen,
-                           QRadialGradient, QRawFont, QTransform)
+from PySide6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QFontMetricsF, QImage, QLinearGradient, QPainter, QPainterPath,
+                           QPen, QRadialGradient, QRawFont, QTransform)
 
+from core.i18n import get_lang
 from studio import fx
-from studio.fonts import VARIABLE
+from studio.fonts import BREAK, VARIABLE
 from studio.fx import ARGB
 
 _M = QPainter.CompositionMode
@@ -426,6 +427,44 @@ def _family(familia: str, griegas: str) -> str:
     return "Inter" if r and not all(r.supportsCharacter(ord(x)) for x in griegas) else familia
 
 
+_WS = QFontDatabase.WritingSystem
+_JA = (_WS.Japanese, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP")
+_SYSTEM = {"ARABIC": (_WS.Arabic, "Geeza Pro"), "DEVANAGARI": (_WS.Devanagari, "Kohinoor Devanagari"), "HEBREW": (_WS.Hebrew, "Arial Hebrew"),
+           "THAI": (_WS.Thai, "Thonburi"), "HANGUL": (_WS.Korean, "Apple SD Gothic Neo", "Noto Sans CJK KR"), "HIRAGANA": _JA, "KATAKANA": _JA,
+           "CJK": (_WS.SimplifiedChinese, "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC")}
+
+
+def _sample(texto: str) -> str:
+    """Una letra que diga de qué escritura es: el japonés y el chino comparten muchas, y con dibujos distintos."""
+    if x := re.search("[\u3040-\u30ff]", texto) or _OTHER.search(texto):
+        return "あ" if get_lang() == "ja" and "\u3400" <= x[0] <= "\u9fff" else x[0]
+    return ""
+
+
+@functools.lru_cache(64)
+def _with_bold(familia: str, letra: str) -> str:
+    """
+    La letra del sistema que hay que nombrar para que `letra` tenga negrita; "" si no hace falta o no la hay. En Mac, la que Qt pone sola
+    para el árabe o el hindi no trae negrita: Qt la engorda al pintar, pero no en el contorno, que es lo que se usa aquí.
+    """
+    def crece(otra):
+        tinta = []
+        for g in (QFont.Weight.Normal, QFont.Weight.Bold):
+            f, p = QFont(familia), QPainterPath()
+            f.setFamilies([x for x in (familia, otra) if x])
+            f.setPixelSize(64)
+            f.setWeight(g)
+            p.addText(0, 0, f, letra)
+            tinta.append(abs(sum(a.x() * b.y() - b.x() * a.y() for q in map(list, p.toSubpathPolygons()) for a, b in zip(q, q[1:] + q[:1]))))
+        return tinta[1] > tinta[0] * 1.08
+    ws, *buenas = _SYSTEM.get(unicodedata.name(letra, "?").split()[0].split("-")[0], (None,))
+    if ws is None or crece(""):
+        return ""
+    hay = [f for f in QFontDatabase.families(ws) if not f.startswith((".", "@"))]
+    hay.sort(key=lambda f: buenas.index(f) if f in buenas else 9)
+    return next((f for f in hay[:40] if any(QFontDatabase.bold(f, e) for e in QFontDatabase.styles(f)) and crece(f)), "")
+
+
 def _font(c: dict, px: float) -> QFont:
     f = QFont(c["font"])
     f.setPixelSize(max(1, round(px)))
@@ -433,16 +472,13 @@ def _font(c: dict, px: float) -> QFont:
         f.setVariableAxis(QFont.Tag("wght"), 700 if c["bold"] else 400)
     if c["bold"] and (c["font"] not in VARIABLE or _OTHER.search(c["text"])):     # el eje no vale para la letra del sistema (árabe, hindi…)
         f.setWeight(QFont.Weight.Bold)
+    if (x := _sample(c["text"])) and (otra := _with_bold(c["font"], x)):      # con negrita o sin ella: que no cambie de dibujo al pulsarla
+        f.setFamilies([c["font"], otra])
     f.setItalic(c["italic"])
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)     # misma forma a cualquier tamaño
     if c["letter_gap"]:
         f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, c["letter_gap"] * px)
     return f
-
-
-_CJK = "[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff66-\uff9f\U00020000-\U0003ffff]"
-# Dónde se puede partir una línea sin espacios: junto a una letra china o japonesa, pero ni tras «(» ni antes de «。» o una letra pequeña.
-_BREAK = re.compile(f"(?:(?<={_CJK})|(?<=[、。，．！？：；）」』】〕》〉])|(?={_CJK}))(?<=.)(?=.)(?<![(（「『【〔《〈])(?![)）」』】〕》〉、。，．！？!?：；:;…ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ])")
 
 
 def _spoken(text: str, words: list, n: int) -> tuple:
@@ -493,7 +529,7 @@ def _draw_text(key: tuple, activa: tuple, chars: int, corto: int, wide: float = 
     c["font"] = _family(c["font"], "".join(sorted(set(re.findall("[\u0370-\u03ff\u1f00-\u1fff]", c["text"])))))
     px, ancho = max(4.0, c["size"] * REF), c["wrap"] * REF * wide if c["wrap"] < 2 else 1e9
     f = _font(c, px)
-    piezas = {x for w in c["text"].split() for x in _BREAK.split(w)}
+    piezas = {x for w in c["text"].split() for x in BREAK.split(w)}
     if c["wrap"] < 2:       # una palabra más ancha que el cuadro no se puede partir: se achica la letra
         larga = max(map(QFontMetricsF(f).horizontalAdvance, piezas or [""]))
         sobra = (larga + 2 * px * (c["stroke"] + (c["box_pad"] if c["box_color"] else 0))) / (REF * wide * .98)
@@ -507,7 +543,7 @@ def _draw_text(key: tuple, activa: tuple, chars: int, corto: int, wide: float = 
     for parrafo in (c["text"] or " ").split("\n"):
         actual, rtl, suma = [], _right_to_left(parrafo), 0.0
         for w in parrafo.split(" "):
-            trozos = _BREAK.split(w)
+            trozos = BREAK.split(w)
             for i, s in enumerate(trozos):
                 x = (s, pos, " " if i == len(trozos) - 1 else "")
                 suma += mide(s + x[2])      # medir la línea entera es lento: solo cuando ya casi no cabe

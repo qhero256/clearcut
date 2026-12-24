@@ -285,9 +285,10 @@ class Library(QWidget):
             return f
         ti.set_items([{"key": k, "label": t(v[0]), "image": foto(k)} for k, v in presets.TEXTS.items()])
         ti.clicked.connect(self.add_text)
+        pie = (btn(t("Subtítulos"), "sub", lambda: self.task.emit("subtitulos"), tip=t("Crear subtítulos automáticos")),
+               btn(t("Abrir .srt"), "import", lambda: self.task.emit("srt"), tip=t("Abrir subtítulos (.srt)")))
         return Page(t("Texto"), ti, hint=t("Haz clic en un estilo y escribe tu texto."),
-                    foot=(row(btn(t("Subtítulos"), "sub", lambda: self.task.emit("subtitulos"), tip=t("Crear subtítulos automáticos")),
-                              btn(t("Abrir .srt"), "import", lambda: self.task.emit("srt"), tip=t("Abrir subtítulos (.srt)"))),))
+                    foot=(row(*pie),) if max(x.sizeHint().width() for x in pie) <= 126 else pie)      # si no caben juntos, uno debajo del otro
 
     def add_text(self, key: str, at=None, track=None):
         c, P, comp = text_clip(key), self.doc.project, self.samples.comp

@@ -321,8 +321,10 @@ class AboutDialog(Dialog):
         logo.setAccessibleName("Qhero")
         firma = signature()
         firma.setStyleSheet("font-size:15px;")
+        lema = label(t("Edita, limpia la voz, corta silencios y publica. Todo en uno."), wrap=True)
+        lema.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ini = box(col(None, row(None, logo, None), row(None, label(f"{about.NAME} {about.VERSION}", "h1"), None),
-                      row(None, label(t("Edita, limpia la voz, corta silencios y publica. Todo en uno.")), None), row(None, firma, None),
+                      lema, row(None, firma, None),
                       row(None, label(f"© {about.YEAR} Qhero (qhero.net) · {t('Licencia MIT')}", "soft"), None), 8,
                       row(None, btn("qhero.net", "globe", lambda: web(about.SITE)), btn("GitHub", "link", lambda: web(about.REPO)), report(""),
                           btn(t("Apoyar"), "heart", lambda: DonateDialog(self).exec(), "gold"), None), None, gap=8))

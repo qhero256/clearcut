@@ -2,6 +2,7 @@
 
 import functools
 import os
+import re
 import sys
 
 from PySide6.QtGui import QFontDatabase
@@ -9,6 +10,9 @@ from PySide6.QtGui import QFontDatabase
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
 VARIABLE = ("Montserrat", "Oswald", "Playfair Display", "Caveat")      # un solo archivo con todos los grosores
 
+_CJK = "[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff66-\uff9f\U00020000-\U0003ffff]"
+# Dónde se puede partir una línea sin espacios: junto a una letra china o japonesa, pero ni tras «(» ni antes de «。» o una letra pequeña.
+BREAK = re.compile(f"(?:(?<={_CJK})|(?<=[、。，．！？：；）」』】〕》〉])|(?={_CJK}))(?<=.)(?=.)(?<![(（「『【〔《〈])(?![)）」』】〕》〉、。，．！？!?：；:;…ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ])")
 
 @functools.lru_cache(1)
 def load_fonts() -> tuple[str, ...]:

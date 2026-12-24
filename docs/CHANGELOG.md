@@ -16,9 +16,9 @@ estos dos de derecha a izquierda. La primera vez se abre en el de tu equipo.
 **Corregido**
 - Un fallo al dibujar podía cerrar la app de golpe; ahora se anota y la ventana sigue.
 - Títulos en árabe y persa con las palabras al revés, en chino y japonés diminutos y en una sola línea, y en griego con dos tipos de letra.
-- «Negrita» no hacía nada en árabe ni en hindi.
+- «Negrita» no hacía nada en árabe, hindi, japonés ni chino.
 - En el tema oscuro, las casillas sin marcar casi no se veían.
-- Nombres largos cortados en la lista de Herramientas y en la barra de la biblioteca.
+- Nombres largos cortados en la lista de Herramientas, en la barra de la biblioteca y, en Windows, en algunos paneles.
 
 ## v5.0 — 2026-12-22
 

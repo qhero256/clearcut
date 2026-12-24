@@ -347,13 +347,13 @@ class Scripts(unittest.TestCase):
 
     def test_chinese_and_japanese_break_into_lines(self):
         """No llevan espacios: el título entero contaba como una palabra y la letra se encogía hasta no leerse."""
-        from studio.compositor import _BREAK
+        from studio.fonts import BREAK
         uno, _ = self.draw("日本語", size=.1)
         for s in ("これはとても長い日本語のタイトルなので、自動的に改行されるはずです。", "欢迎来到我的频道，今天我们来学习如何剪辑视频，非常简单。"):
             m, _ = self.draw(s, size=.1, wrap=.8)
             self.assertGreater(m.shape[0], uno.shape[0] * 1.8)
             self.assertLessEqual(m.shape[1], 480 * 16 / 9)
-        trozos = _BREAK.split("「世界」、iPhone 15で。ちょっと")
+        trozos = BREAK.split("「世界」、iPhone 15で。ちょっと")
         self.assertIn("iPhone 15", trozos)
         self.assertFalse([x for x in trozos if x[0] in "」、。ょっ" or x[-1] == "「"], trozos)
 
@@ -376,7 +376,8 @@ class Scripts(unittest.TestCase):
     def test_bold_reaches_the_system_letters(self):
         """El botón «negrita» no hacía nada en árabe ni en hindi con las letras que traen todos los grosores en un archivo."""
         from PySide6.QtGui import QFontDatabase
-        for s, w in (("مرحبا", QFontDatabase.WritingSystem.Arabic), ("नमस्ते", QFontDatabase.WritingSystem.Devanagari)):
+        for s, w in (("مرحبا", QFontDatabase.WritingSystem.Arabic), ("नमस्ते", QFontDatabase.WritingSystem.Devanagari),
+                     ("日本語", QFontDatabase.WritingSystem.Japanese), ("中文", QFontDatabase.WritingSystem.SimplifiedChinese)):
             if not any(QFontDatabase.bold(f, e) for f in QFontDatabase.families(w) for e in QFontDatabase.styles(f)):
                 continue        # este equipo no tiene ninguna negrita para ese idioma
             with self.subTest(s):

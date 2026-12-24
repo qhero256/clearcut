@@ -51,12 +51,12 @@ class Inspector(QWidget):
         self.tabs.setFixedHeight(40)
         self.body = QStackedWidget()
         self.setLayout(col(col(self.title, self.info, gap=1, margins=(14, 12, 12, 0)),
-                           row(self.tabs, margins=(10, 0, 10, 0)), (self.body, 1), gap=6))
+                           row(self.tabs, margins=(6, 0, 6, 0)), (self.body, 1), gap=6))
         self.strip = {}
         for k, v in TABS.items():
             s = Segment(v, next(iter(v)), lambda tab, k=k: self._go(k, tab))
             for b in s.b.values():
-                b.setStyleSheet("padding:5px 4px;")
+                b.setStyleSheet("padding:5px 1px;")      # cinco pestañas: en algunos idiomas caben justas
             self.strip[k] = s
             self.tabs.addWidget(s)
         self.now = ""
@@ -539,10 +539,12 @@ class Inspector(QWidget):
             b.setFixedWidth(36)
             est[k] = b
         self.links[self.now].append(lambda c: c and [est[k].setChecked(getattr(c, k)) for k in est])
-        al = Segment({"left": "Izquierda", "center": "Centro", "right": "Derecha"}, on=lambda v: self._set("align", v))
+        al = Segment({"left": "Izquierda", "center": "Centro", "right": "Derecha"}, on=lambda v: self._set("align", v),
+                     icons={k: f"al_{k}" for k in ("left", "center", "right")})
         ltr(al)     # «izquierda» va a la izquierda también en árabe
-        for b in al.b.values():
-            b.setStyleSheet("padding:5px 4px;")
+        for b in al.b.values():     # con el dibujo basta: en griego o en italiano las tres palabras no caben
+            b.setAccessibleName(b.text())
+            b.setText("")
         self.links[self.now].append(lambda c: c and al.set(c.align))
         no = t("Sin color")
         return [q, fila, Section(t("Letra"), fuentes, row(est["bold"], est["italic"], (al, 1)),

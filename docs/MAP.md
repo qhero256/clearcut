@@ -2,7 +2,7 @@
 
 <!-- GENERADO por tools/docmap.py — no editar a mano. -->
 
-87 archivos · 23800 líneas de código.
+87 archivos · 23906 líneas de código.
 
 Para saber dónde tocar algo sin leerse el repo entero.
 
@@ -22,16 +22,16 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/studio/app.py` | 860 | La ventana de ClearCut: inicio, editor y herramientas, y lo que los une |
 | `AutoSuite/studio/assistant.py` | 520 | Editar con IA: la ventana donde se conecta un servicio y la ventana donde se le pide |
 | `AutoSuite/studio/audio.py` | 228 | Mezcla de sonido del proyecto. La misma para escuchar y para exportar |
-| `AutoSuite/studio/compositor.py` | 591 | Une las pistas en una imagen. La MISMA función pinta la vista previa y el video |
-| `AutoSuite/studio/dialogs.py` | 522 | Ventanas de la app: exportar, apoyar, acerca de, ajustes, ayuda y desinstalar |
+| `AutoSuite/studio/compositor.py` | 627 | Une las pistas en una imagen. La MISMA función pinta la vista previa y el video |
+| `AutoSuite/studio/dialogs.py` | 524 | Ventanas de la app: exportar, apoyar, acerca de, ajustes, ayuda y desinstalar |
 | `AutoSuite/studio/doc.py` | 594 | El proyecto abierto y todo lo que se puede hacer con él |
-| `AutoSuite/studio/fonts.py` | 31 | Tipos de letra que vienen con la app (libres, OFL): iguales en Windows, Linux y macOS |
+| `AutoSuite/studio/fonts.py` | 35 | Tipos de letra que vienen con la app (libres, OFL): iguales en Windows, Linux y macOS |
 | `AutoSuite/studio/forms.py` | 393 | Formularios y ventanas: se describen con una lista de campos y salen solos |
 | `AutoSuite/studio/fx.py` | 507 | Animaciones y transiciones: el catálogo y cómo se dibuja cada una |
 | `AutoSuite/studio/home.py` | 113 | La pantalla de inicio: empezar un video, usar una herramienta suelta o seguir un proyecto |
-| `AutoSuite/studio/inspector.py` | 610 | Panel de propiedades: lo que se puede cambiar del clip elegido |
+| `AutoSuite/studio/inspector.py` | 612 | Panel de propiedades: lo que se puede cambiar del clip elegido |
 | `AutoSuite/studio/jobs.py` | 263 | Cola de trabajos largos: uno a la vez, cada uno en su propio proceso |
-| `AutoSuite/studio/library.py` | 503 | La biblioteca: todo lo que se puede poner en el proyecto, a un clic o arrastrando |
+| `AutoSuite/studio/library.py` | 504 | La biblioteca: todo lo que se puede poner en el proyecto, a un clic o arrastrando |
 | `AutoSuite/studio/looks.py` | 151 | Color de los clips. Todos los ajustes y filtros se juntan en UNA tabla 3D (LUT), |
 | `AutoSuite/studio/media.py` | 606 | Lectura de medios: fotogramas ya escalados y coloreados, miniaturas y ondas |
 | `AutoSuite/studio/model.py` | 798 | El proyecto del editor: pistas, clips, fotogramas clave y deshacer |
@@ -41,7 +41,7 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `AutoSuite/studio/record.py` | 206 | Grabar la voz mientras se ve el video |
 | `AutoSuite/studio/render.py` | 461 | Exportar el proyecto. Corre en un proceso aparte (`studio/worker.py`): la |
 | `AutoSuite/studio/stage.py` | 539 | El visor: enseña el fotograma y deja mover, agrandar y girar lo elegido con el |
-| `AutoSuite/studio/style.py` | 914 | Aspecto de toda la app: colores, iconos y los controles que se repiten |
+| `AutoSuite/studio/style.py` | 964 | Aspecto de toda la app: colores, iconos y los controles que se repiten |
 | `AutoSuite/studio/tasks.py` | 520 | Los ayudantes: trabajos que se hacen solos sobre los clips del proyecto |
 | `AutoSuite/studio/timeline.py` | 867 | La línea de tiempo. Un solo widget que lo dibuja todo: mover un clip o |
 | `AutoSuite/studio/tools.py` | 646 | Herramientas: lo que ClearCut ya sabía hacer, sin abrir el editor |
@@ -101,10 +101,10 @@ Para saber dónde tocar algo sin leerse el repo entero.
 | `tests/test_ai.py` | 798 | Editar con IA: hablar con los servicios (contra uno de mentira), guardar las claves, y aplicar lo que propone |
 | `tests/test_core.py` | 395 | Ajustes, donaciones, descargas, versiones, desinstalar y trabajos en segundo plano.  python tests/test_core.py |
 | `tests/test_engines.py` | 250 | Los motores de siempre, uno por uno y con medios de muestra.  python tests/test_engines.py |
-| `tests/test_languages.py` | 222 | Abre la app entera en otro idioma: nada en español en pantalla y ningún texto cortado |
+| `tests/test_languages.py` | 232 | Abre la app entera en otro idioma: nada en español en pantalla y ningún texto cortado |
 | `tests/test_legal.py` | 103 | Todo lo que ClearCut usa de otros está acreditado con su licencia.  python tests/test_legal.py |
 | `tests/test_model.py` | 118 | Reglas de edición del proyecto. Todas las pruebas: scripts/probar.sh |
-| `tests/test_render.py` | 388 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
+| `tests/test_render.py` | 389 | Lo exportado es fiel: color, sincronía entre imagen y sonido, giro del móvil y recorte del fondo.  python tests/test_render.py |
 | `tests/test_tasks.py` | 520 | Los asistentes del editor, de punta a punta: ventana, proceso aparte y resultado.  python tests/test_tasks.py |
 | `tests/test_timeline.py` | 287 | Línea de tiempo y documento: el ratón hace lo que se espera y todo se deshace.  python tests/test_timeline.py |
 | `tests/test_tools.py` | 170 | Las herramientas de la página «Herramientas»: prueba corta, proceso entero y resultado.  python tests/test_tools.py |
