@@ -85,7 +85,7 @@ Al terminar, ClearCut se abre solo y queda en tu menú de aplicaciones. 🎉
 
 ### Opción 2: descargarlo
 
-1. **[⬇ Descargar ClearCut 5.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1/ClearCut-5.1.zip)** y descomprímelo donde lo quieras tener.
+1. **[⬇ Descargar ClearCut 5.1.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1.1/ClearCut-5.1.1.zip)** y descomprímelo donde lo quieras tener.
 2. Abre el archivo de tu sistema:
 
 | Sistema | Abre | Si protesta la primera vez |

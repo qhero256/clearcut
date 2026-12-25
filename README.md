@@ -85,7 +85,7 @@ ClearCut opens by itself when it finishes, and stays in your applications menu. 
 
 ### Option 2: download it
 
-1. **[⬇ Download ClearCut 5.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1/ClearCut-5.1.zip)** and unzip it wherever you want to keep it.
+1. **[⬇ Download ClearCut 5.1.1 (ZIP)](https://github.com/qhero256/clearcut/releases/download/v5.1.1/ClearCut-5.1.1.zip)** and unzip it wherever you want to keep it.
 2. Open the file for your system:
 
 | System | Open | If it complains the first time |

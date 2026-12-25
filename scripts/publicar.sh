@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Publica en GitHub la versión de AutoSuite/core/about.py:  bash scripts/publicar.sh
+# Publica en GitHub la versión de AutoSuite/core/about.py:
+#   bash scripts/publicar.sh --preparar   tras cambiar la versión y antes de probarla en la rama «v5»: la pone en los instaladores y los README
+#   bash scripts/publicar.sh              la publica
 #
 # Exige estar en «main», con todo guardado y con las pruebas de GitHub en verde para ese mismo commit. Hace el paquete, escribe
 # su suma en install.sh e install.ps1 y su enlace en los README, sube la etiqueta y la versión, y lo último es «main»: así las órdenes del README nunca
@@ -12,6 +14,16 @@ falla() { echo "No se publica: $1" >&2; exit 1; }
 
 v=$(sed -n 's/^VERSION = "\([0-9.]*\)"$/\1/p' AutoSuite/core/about.py)
 [ -n "$v" ] || falla "no encuentro la versión en AutoSuite/core/about.py"
+pon() {     # la versión y las sumas del paquete (.tar.gz y .zip) en los instaladores y los README
+    sed -i "s/^VERSION=.*/VERSION=$v/; s/^SUMA=.*/SUMA=$1/" install.sh
+    sed -i "s/\(\$version = '\)[^']*/\1$v/; s/\(\$suma = '\)[^']*/\1$2/" install.ps1
+    sed -i "s/ClearCut [0-9.]* (ZIP)/ClearCut $v (ZIP)/; s#/v[0-9.]*/ClearCut-[0-9.]*\.zip#/v$v/ClearCut-$v.zip#" README.md README.es.md
+}
+if [ "${1:-}" = --preparar ]; then
+    pon PENDIENTE PENDIENTE
+    echo "Versión $v puesta. Va a la rama «v5», nunca a «main»: sin las sumas, las órdenes de instalar del README no funcionan."
+    exit
+fi
 [ "$(git branch --show-current)" = main ] || falla "hay que estar en la rama main"
 [ -z "$(git status --porcelain)" ] || falla "hay cambios sin guardar"
 ! gh release view "v$v" -R $repo >/dev/null 2>&1 || falla "la versión $v ya existe"
@@ -24,9 +36,7 @@ git archive --format=tar.gz --prefix=ClearCut/ -o "$tmp/ClearCut-$v.tar.gz" HEAD
 git archive --format=zip --prefix=ClearCut/ -o "$tmp/ClearCut-$v.zip" HEAD
 ( cd "$tmp" && sha256sum ClearCut-* | tee SHA256SUMS )
 suma() { sha256sum "$tmp/ClearCut-$v.$1" | cut -d' ' -f1; }
-sed -i "s/^VERSION=.*/VERSION=$v/; s/^SUMA=.*/SUMA=$(suma tar.gz)/" install.sh
-sed -i "s/\(\$version = '\)[^']*/\1$v/; s/\(\$suma = '\)[^']*/\1$(suma zip)/" install.ps1
-sed -i "s/ClearCut [0-9.]* (ZIP)/ClearCut $v (ZIP)/; s#/v[0-9.]*/ClearCut-[0-9.]*\.zip#/v$v/ClearCut-$v.zip#" README.md README.es.md
+pon "$(suma tar.gz)" "$(suma zip)"
 grep -q "/v$v/ClearCut-$v.zip" README.md && grep -q "/v$v/ClearCut-$v.zip" README.es.md || falla "no pude poner la versión en los README"
 grep -q "SUMA=$(suma tar.gz)" install.sh && grep -q "$(suma zip)" install.ps1 || falla "no pude escribir las sumas"
 

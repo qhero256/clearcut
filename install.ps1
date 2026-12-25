@@ -10,8 +10,8 @@ $ccBien = & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'    # con la barra, la descarga tarda diez veces mas
 
-    $version = '5.1'
-    $suma = '4f47d8e619f8a04e7a92b0f3929494edf219182e69d27b8e1077112e8a0a6b9a'
+    $version = '5.1.1'
+    $suma = 'PENDIENTE'
     $url = "https://github.com/qhero256/clearcut/releases/download/v$version/ClearCut-$version.zip"
 
     function Di([string]$es, [string]$en, [string]$color = 'Cyan') {      # este archivo va sin tildes (\u00f3): asi lo leen igual todos los PowerShell
