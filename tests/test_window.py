@@ -8,10 +8,10 @@ import unittest
 from unittest import mock
 
 import base
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QTimer, QUrl
 from PySide6.QtGui import QDropEvent, QIcon, QKeyEvent, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QScrollArea, QWidget
+from PySide6.QtWidgets import QApplication, QCheckBox, QMenu, QPushButton, QScrollArea, QWidget
 
 from core import settings
 from studio import app as A
@@ -75,6 +75,33 @@ class Window(unittest.TestCase):
                     self.assertTrue(b.isVisible())
                 b.click()
         self.assertEqual([c.args[0].toString() for c in abre.call_args_list], ["https://qhero.net/contactanos/"] * 3)
+
+    def test_language_button(self):
+        """El idioma se cambia desde cualquier página. Con un trabajo en marcha espera, y arrepentirse vale."""
+        self.addCleanup(settings.set, "lang", "es")
+        for k in ("inicio", "editor", "herramientas"):
+            self.w.go(k)
+            self.assertTrue(self.w.lang.isVisible())
+        with mock.patch.object(self.w, "close") as cierra, mock.patch.object(A.QProcess, "startDetached") as abre:
+            self.w._lang("es")
+            self.assertFalse(abre.called)
+            with mock.patch.object(self.w.jobs, "queue", [1]):
+                self.w._lang("fr")
+                self.assertEqual((settings.get("lang"), abre.called), ("fr", False))
+                self.w._lang("es")
+                self.assertEqual(settings.get("lang"), "es")
+            with mock.patch.object(A, "_unlock"):
+                self.w._lang("ja")
+            self.assertEqual((settings.get("lang"), abre.call_count, cierra.call_count), ("ja", 1, 1))
+        self.w.leaving = False
+
+    def test_looking_at_settings_saves_nothing(self):
+        """Abrir Ajustes dejaba fijado el nivel de potencia que solo se estaba proponiendo."""
+        settings._load().pop("level", None)
+        d = dialogs.PrefsDialog(self.w, self.w.jobs)
+        d.close_ok()
+        self.assertIsNone(settings.get("level"))
+        self.assertFalse(d.restart)
 
     def test_keys(self):
         d, w = self.d, self.w
@@ -600,6 +627,32 @@ class Window(unittest.TestCase):
                 hace = (texto + b.iconSize().width() + 4, 20) if junto else (texto, b.iconSize().height() + b.fontMetrics().height())
                 self.assertGreaterEqual(b.width(), hace[0], f"{ancho} {k}")
                 self.assertGreaterEqual(b.height(), hace[1], f"{ancho} {k}")
+
+    def test_closed_windows_leave_the_memory(self):
+        """Cada ventana cerrada seguía viva hasta salir (15 veces Ajustes: 675 controles y 34 MB). Y lo escrito se lee igual."""
+        def una():
+            QTimer.singleShot(60, lambda: QApplication.activeModalWidget().accept())
+            return forms.form(self.w, "x", "", "prueba", [forms.group("", forms.seg("alto", "x", 1080, {720: "720p", 1080: "1080p"}))], "x")
+        una()
+        base.wait(50)
+        antes = len(QApplication.allWidgets())
+        for _ in range(3):
+            self.assertEqual(una(), {"alto": 1080})
+            base.wait(50)
+        self.assertEqual(len(QApplication.allWidgets()), antes)
+
+    def test_choices_that_are_numbers(self):
+        """Las opciones con número (720, 1080…) llegaban vacías a quien las escuchaba."""
+        for cls in (style.Segment, style.Combo):
+            oido = []
+            x = cls({720: "720p", 1080: "1080p"}, 1080, oido.append)
+            if cls is style.Segment:
+                x.b[720].click()
+            else:
+                x.setCurrentIndex(0)
+                x.activated.emit(0)
+            self.assertEqual(oido, [720], cls.__name__)
+            x.deleteLater()
 
     def test_several_choices_at_a_glance(self):
         """En una pantalla de portátil cada página del panel enseña al menos cuatro opciones (la de textos enseñaba una)."""

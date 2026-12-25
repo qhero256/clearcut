@@ -176,6 +176,18 @@ class Raton(unittest.TestCase):
         self.drag((1100, 380), (self.tl.HEAD if hasattr(self.tl, "HEAD") else 110, 40))
         self.assertEqual(len(self.d.sel), 4)
 
+    def test_soltar_con_ctrl_y_seguir_arrastrando(self):
+        """Ctrl+clic en el único elegido lo suelta; mover después el ratón fallaba: no quedaba nada que arrastrar."""
+        c, antes = self.d.project.main.clips[1], self.main()
+        self.d.select([c])
+        x, y = self.pos(c)
+        self.mouse(QEvent.Type.MouseButtonPress, x, y, mods=Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(self.d.sel, [])
+        for k in range(1, 6):
+            self.mouse(QEvent.Type.MouseMove, x + 20 * k, y, mods=Qt.KeyboardModifier.ControlModifier)
+        self.mouse(QEvent.Type.MouseButtonRelease, x + 100, y, mods=Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(self.main(), antes)
+
     def test_deshacer_o_borrar_en_pleno_arrastre(self):
         """Deshacer o Supr con un clip cogido: se suelta, sin dejar un clip fantasma ni romper el historial."""
         a, b, c = self.d.project.main.clips

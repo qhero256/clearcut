@@ -263,6 +263,8 @@ def label(text: str, kind: str = "", wrap: bool = False) -> QLabel:
     if kind:
         q.setProperty(kind, True)
     q.setWordWrap(wrap)
+    if wrap and QApplication.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+        q.setContentsMargins(8, 0, 0, 0)    # Qt corre cada renglón el ancho de un espacio y cortaba la última letra
     return q
 
 
@@ -411,15 +413,16 @@ class NoWheel:
 
 class Combo(NoWheel, QComboBox):
     """Lista de opciones `{clave: etiqueta}`."""
-    picked = Signal(str)
+    picked = Signal(object)         # hay opciones que son números (tamaño, imágenes por segundo)
 
-    def __init__(self, options: dict, value: str = "", on=None):
+    def __init__(self, options: dict, value: str = "", on=None, names: bool = False):
+        """`names`: son nombres propios y no se traducen (los idiomas: «Español» se busca como «Español»)."""
         super().__init__()
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.setMinimumContentsLength(8)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)     # con el ratón no se queda las teclas del editor
         for k, v in options.items():
-            self.addItem(t(v), k)
+            self.addItem(v if names else t(v), k)
         self.set(value)
         self.activated.connect(lambda _: self.picked.emit(self.get()))
         if on:
@@ -587,7 +590,7 @@ class Slider(QWidget):
 
 class Segment(QFrame):
     """Botones en fila donde solo uno está elegido."""
-    picked = Signal(str)
+    picked = Signal(object)         # hay opciones que son números (tamaño, imágenes por segundo)
 
     def __init__(self, options: dict, value: str = "", on=None, icons: dict | None = None):
         super().__init__()

@@ -1,7 +1,7 @@
 """Quién hace ClearCut, con qué licencia y con qué piezas de otros. Lo enseña «Acerca de»."""
 
 NAME = "ClearCut"
-VERSION = "5.1"
+VERSION = "5.1.1"
 AUTHOR = "Qhero"
 SITE = "https://qhero.net"
 REPO = "https://github.com/qhero256/clearcut"

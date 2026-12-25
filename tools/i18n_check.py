@@ -52,7 +52,7 @@ def code():
             fn = n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", "")
             kw = {k.arg: k.value for k in n.keywords}
             que = []
-            if fn == "t" or fn == "card" or fn in AVISOS and n.args and (fn != "p" or len(n.args) == 2):
+            if fn in ("t", "card", "every") or fn in AVISOS and n.args and (fn != "p" or len(n.args) == 2):
                 que = n.args[:1]
             elif f.parent.name == "studio" and fn in FIELDS and isinstance(n.func, ast.Name):
                 que = [n.args[i] for i in FIELDS[fn] if i < len(n.args)] + [kw[k] for k in ("hint",) if k in kw]
@@ -142,10 +142,14 @@ if __name__ == "__main__":
         # Los huecos tienen que ser los mismos en los dos idiomas: si no, `format` falla delante del usuario.
         rotas = [k for k, v in D.items() if huecos(k) != huecos(v)]
         vacias = [k for k, v in D.items() if not v.strip()]
+        # «No se pudo abrir: » + nombre: sin el espacio del final salen pegados. En japonés y chino, «：» ya lo lleva dentro.
+        pegadas = [k for k, v in D.items() if (k[0] == " ") != (v[:1] == " ") or (k[-1] == " ") != (v[-1:] == " ") and v[-1:] != "："]
         total["FALTAN"] += len(faltan)
         total["SOBRAN"] += len(sobran)
-        mal |= bool(faltan or sobran or rotas or vacias)
-        print(f"{cod:<4} textos={len(D)} faltan={len(faltan)} sobran={len(sobran)} huecos_rotos={len(rotas)} vacias={len(vacias)}")
+        mal |= bool(faltan or sobran or rotas or vacias or pegadas)
+        print(f"{cod:<4} textos={len(D)} faltan={len(faltan)} sobran={len(sobran)} huecos_rotos={len(rotas)} vacias={len(vacias)} pegadas={len(pegadas)}")
+        for k in pegadas:
+            print("  falta o sobra un espacio en la punta:", repr(k), "→", repr(D[k]))
         for k in rotas:
             print("  hueco distinto:", repr(k), "→", repr(D[k]))
         if "--list" in sys.argv:

@@ -547,7 +547,7 @@ class Timeline(QWidget):
             self.doc.select([i for i in s if i != c.id] if c.id in s else [*s, c.id])
         elif c.id not in self.doc.sel:
             self.doc.select([c])
-        if tr.locked:
+        if tr.locked or c.id not in self.doc.sel:       # Ctrl+clic en uno elegido lo suelta: ya no hay qué arrastrar
             return
         if parte in ("left", "right"):
             self.op = {"what": "trim", "clip": c, "left": parte == "left", "x": x, "edge": c.start if parte == "left" else c.end,

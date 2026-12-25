@@ -129,6 +129,17 @@ class Language(unittest.TestCase):
         self.assertFalse(malos, f"en español, en {donde}")
         self.assertFalse(cortos, f"no cabe, en {donde}")
 
+    def test_every_language_keeps_its_name(self):
+        """Con la app en indonesio, el español salía como «Spanyol» y no había quien lo encontrara."""
+        d = dialogs.PrefsDialog(self.w, self.w.jobs)
+        self.addCleanup(d.close)
+        self.assertEqual([d.lang.itemText(i) for i in range(d.lang.count())], list(i18n.LANGUAGES.values()))
+        self.assertEqual(self.w.lang.text(), i18n.LANGUAGES[LANG])
+        vistos = []
+        with mock.patch.object(A, "QMenu", type("Menu", (A.QMenu,), {"exec": lambda m, *_: vistos.extend(x.text() for x in m.actions())})):
+            self.w._lang_menu()
+        self.assertEqual(vistos, list(i18n.LANGUAGES.values()))
+
     def test_pages(self):
         for p in ("inicio", "herramientas", "editor"):
             with self.subTest(p):
@@ -210,6 +221,19 @@ class Language(unittest.TestCase):
             return int((np.frombuffer(im.constBits(), np.uint8).reshape(im.height(), -1)[:, :im.width()] > 90).sum())
         for x in sorted(i18n.words(LANG).values(), key=len)[-300::15] or ["Ñandú, Ángel"]:
             self.assertGreater(ink(x, 0), ink(x, 12) * .98, x)
+
+    @unittest.skipUnless(LANG in i18n.RTL, "solo al escribir de derecha a izquierda")
+    def test_last_letter_of_a_line(self):
+        """Qt corre cada renglón el ancho de un espacio: la última letra se cortaba por la izquierda."""
+        x, mal = max(i18n.words(LANG).values(), key=len), []
+        for w in range(200, 320, 2):
+            q = label(x, "soft", True)
+            q.setStyleSheet("background:#000; color:#fff;")
+            q.resize(w, q.heightForWidth(w))
+            im = q.grab().toImage().convertToFormat(QImage.Format.Format_Grayscale8)
+            if any(im.pixelColor(0, y).lightness() > 60 for y in range(im.height())):
+                mal.append(w)
+        self.assertEqual(mal, [])
 
     @unittest.skipUnless(LANG == "en", "con el inglés basta")
     def test_messages(self):

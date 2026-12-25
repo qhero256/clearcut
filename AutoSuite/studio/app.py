@@ -13,14 +13,14 @@ import sys
 import time
 import traceback
 
-from PySide6.QtCore import QByteArray, QEvent, QLockFile, QProcess, QStandardPaths, Qt, QTimer
+from PySide6.QtCore import QByteArray, QEvent, QLockFile, QPoint, QProcess, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (QAbstractButton, QAbstractSlider, QApplication, QComboBox, QFileDialog, QFrame, QLineEdit, QMenu,
                                QPlainTextEdit, QProgressBar, QSplitter, QStackedWidget, QWidget)
 
 from core import about, donations, performance, settings, shortcut, uninstall, vault
-from core.i18n import t, tp
+from core.i18n import LANGUAGES, get_lang, set_lang, t, tp
 from core.utils import open_folder
 from studio import dialogs, doc, forms, style
 from studio.doc import Document, autosave_file
@@ -100,7 +100,8 @@ class Window(QWidget):
         for w in (self.home, self._editor(), self.tools):
             self.pages.addWidget(w)
         self.tasks = Tasks(self, self.doc, self.jobs, self.player, self.library)
-        pie = panel(row(dialogs.signature(), dialogs.report(), None, JobBar(self.jobs), gap=10, margins=(14, 3, 10, 3)))
+        self.lang = btn(LANGUAGES[get_lang()], "globe", self._lang_menu, "ghost", t("Idioma"), size=16)     # a la vista: quien no entiende la app no da con Ajustes
+        pie = panel(row(dialogs.signature(), dialogs.report(), self.lang, None, JobBar(self.jobs), gap=10, margins=(14, 3, 10, 3)))
         pie.setMinimumHeight(30)
         self.setLayout(col(self._top(), (self.pages, 1), pie, gap=0))
         self._wire()
@@ -582,12 +583,25 @@ class Window(QWidget):
         if d.erase:
             self._erase()
         elif d.restart:
-            if self.jobs.queue:
-                return self.say(t("El cambio se verá la próxima vez que abras ClearCut: hay un trabajo en marcha."))
+            self._again()
+
+    def _lang_menu(self):
+        m = QMenu(self)
+        for k, v in LANGUAGES.items():
+            a = m.addAction(v, lambda k=k: self._lang(k))
+            a.setCheckable(True)
+            a.setChecked(k == get_lang())
+        m.exec(self.lang.mapToGlobal(self.lang.rect().topLeft()) - QPoint(0, m.sizeHint().height()))
+
+    def _lang(self, k: str):
+        set_lang(k)             # también el que ya se ve: pudo elegir otro con un trabajo en marcha y arrepentirse
+        if k != get_lang():
             self._again()
 
     def _again(self):
         """Vuelve a abrir la app donde estaba (idioma o tema nuevos)."""
+        if self.jobs.queue:
+            return self.say(t("El cambio se verá la próxima vez que abras ClearCut: hay un trabajo en marcha."))
         self.doc.flush.emit()
         if not self.doc.autosave():
             return self.say(t("El cambio se verá la próxima vez que abras ClearCut: ahora no se pudo guardar una copia de tu video."), True)

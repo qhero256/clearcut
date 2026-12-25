@@ -36,7 +36,7 @@ A video editor for people who want to **publish**, not to study a manual:
 Everything happens **on your computer**: no account, no watermark, no time limit, and nothing is uploaded. If you *choose* to
 [connect an AI](#-edit-with-the-ai-you-already-use), it gets a written description of the project, never the video itself.
 
-🌍 In 14 languages: English, Spanish, Portuguese, French, Italian, Indonesian, Filipino, Turkish, Greek, Japanese, Chinese, Hindi, Arabic and Persian.
+🌍 In 14 languages: English, Spanish, Portuguese, French, Italian, Indonesian, Filipino, Turkish, Greek, Japanese, Chinese, Hindi, Arabic and Persian. It opens in your computer's language; the 🌐 button at the bottom changes it.
 
 ## ⚡ Install ClearCut
 

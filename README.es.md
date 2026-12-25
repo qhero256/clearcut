@@ -36,7 +36,7 @@ Un editor de video para quien quiere **publicar**, no estudiar un manual:
 Todo se hace **en tu equipo**: sin cuenta, sin marca de agua, sin límite de tiempo y sin subir nada. Si *tú quieres*
 [conectar una IA](#-edita-con-la-ia-que-ya-usas), recibe una descripción escrita del proyecto, nunca el video.
 
-🌍 En 14 idiomas: español, inglés, portugués, francés, italiano, indonesio, filipino, turco, griego, japonés, chino, hindi, árabe y persa.
+🌍 En 14 idiomas: español, inglés, portugués, francés, italiano, indonesio, filipino, turco, griego, japonés, chino, hindi, árabe y persa. Se abre en el de tu equipo y se cambia con el botón 🌐 de abajo.
 
 ## ⚡ Instalar ClearCut
 

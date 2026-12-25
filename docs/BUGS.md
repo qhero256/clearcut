@@ -281,5 +281,20 @@ silenciosos.
 | En el tema oscuro, una casilla sin marcar no se veía (lista de la IA, Ajustes, Apoyar) | Qt dibuja su borde con el color del fondo oscurecido: casi negro sobre negro | La casilla se dibuja con los colores del tema (`style.apply`, `assets/check-*.svg`) |
 | En los menús de copiar y pegar salía inglés | Son textos de Qt, que trae sus propias traducciones y nadie cargaba | `style._speak` carga `qtbase_<idioma>` |
 
+## Tras instalar la 5.1 en un PC de verdad (v5.1.1)
+
+| Qué se veía | Causa | Qué se hizo |
+|---|---|---|
+| **Quien se encontraba la app en un idioma que no entiende no daba con el suyo**: «no está español» | La lista de Ajustes traducía los nombres: en indonesio ponía «Spanyol» | `Combo(names=True)`: cada idioma con su nombre propio; botón con un globo, siempre a la vista, abajo (`app._lang_menu`) |
+| En un equipo con varios idiomas puestos en orden, se abría en inglés si ClearCut no habla el primero | Solo se miraba uno; en Windows, además, el español de Latinoamérica no está en la tabla de Python | `i18n.system_lang` recorre la lista (Linux y Mac) y en Windows compara sin el país. `probar_instalacion.py` lo mira en los tres sistemas |
+| Abrir Ajustes y cerrarlos dejaba fijado el nivel de potencia | Se guardaba lo que solo se estaba proponiendo | Se guarda solo lo que se cambia |
+| Las opciones con número (720p, 4K, imágenes por segundo) avisaban de su cambio con un valor vacío | `Signal(str)` no convierte un número | `Combo.picked` y `Segment.picked` son `Signal(object)` |
+| Ctrl+clic en el único clip elegido y mover el ratón: error interno | Ese clic lo suelta, y ya no quedaba nada que arrastrar | `timeline.mousePressEvent` no empieza el arrastre |
+| La memoria subía con cada ventana que se abría y cerraba (15 veces Ajustes: 34 MB) | Una ventana de Qt cerrada sigue viva mientras lo esté su madre | `forms.Dialog.exec` la suelta al cerrarse. Lo que se lea de ella, justo después, sin esperar |
+| En 10 idiomas, «No se pudo abrir:» salía pegado al nombre del archivo | A la traducción le faltaba el espacio del final | `i18n_check.py` compara los espacios de las puntas (`pegadas`) |
+| En árabe y persa se cortaba la última letra de algunos renglones | Qt corre cada renglón el ancho del espacio donde lo parte | `style.label` deja 8 px a la izquierda al escribir de derecha a izquierda |
+
+La memoria también sube unos 40 MB al cortar y deshacer muchas veces, pero no es una fuga: se estabiliza, y con `malloc_trim` vuelve a su sitio.
+
 Límite conocido: un proyecto de más de 50.000 clips se guarda pero no se vuelve a abrir (`model.MAX_CLIPS`, protección contra
 archivos hechos a mala idea). Una hora de charla sin silencios son unos 5.000.

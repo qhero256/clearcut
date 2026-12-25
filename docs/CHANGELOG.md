@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## v5.1.1 — 2026-12-25
+
+**Tu idioma, siempre a mano.** Abajo en la ventana hay un botón con un globo para cambiar de idioma, y cada idioma aparece con su propio
+nombre: «Español» se lee «Español» aunque la app esté en japonés. La primera vez se abre en el de tu equipo; si tienes varios puestos, en el
+primero que ClearCut hable. El acceso directo también se describe en tu idioma.
+
+**Corregido**
+- Soltar un clip con Ctrl+clic y seguir moviendo el ratón daba un error.
+- Cada ventana que se abría y cerraba (Ajustes, Exportar, Ayuda…) se quedaba ocupando memoria.
+- Abrir Ajustes sin cambiar nada dejaba fijado el nivel de potencia.
+- En árabe y persa se cortaba la última letra de algunos renglones, y en diez idiomas el nombre del archivo salía pegado al aviso.
+
 ## v5.1 — 2026-12-24
 
 **Edita pidiéndolo con palabras.** Conecta la IA que ya usas (ChatGPT, Claude, Gemini, Perplexity, Kimi, Qwen, DeepSeek, Grok, Mistral y

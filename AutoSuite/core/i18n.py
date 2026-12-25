@@ -8,8 +8,8 @@ el español en vez de un hueco. Cada idioma es un archivo, `core/lang/<código>.
     label(t("Procesar"))        # textos fijos
     say(tp(mensaje))            # avisos de los motores, que ya traen sus números y nombres dentro
 
-El idioma se recuerda en los ajustes del usuario. La primera vez se toma del sistema: español si no se sabe,
-e inglés si el equipo está en uno que ClearCut no habla. Control: `tools/i18n_check.py` y `tests/test_languages.py`.
+Si la persona elige un idioma, se recuerda en sus ajustes. Mientras no elija, manda el del equipo cada vez que se abre:
+español si no se sabe, e inglés si el equipo está en uno que ClearCut no habla. Control: `tools/i18n_check.py` y `tests/test_languages.py`.
 """
 
 import json
@@ -53,28 +53,31 @@ def get_lang() -> str:
 
 
 def set_lang(lang: str):
-    """Cambia el idioma y lo recuerda para la próxima vez."""
-    settings.set("lang", _use(lang if lang in LANGUAGES else "es"))
+    """Recuerda el idioma elegido. Se ve al volver a abrir: cambiarlo aquí dejaría media ventana en cada uno."""
+    settings.set("lang", lang if lang in LANGUAGES else "es")
 
 
 def system_lang() -> str:
-    """El idioma del equipo, si ClearCut lo habla."""
-    cod = ""
+    """El primer idioma del equipo que ClearCut hable. Quien pone varios los ordena: con «catalán, español» sale español."""
+    cods = []
     try:
         if sys.platform == "win32":
             import ctypes
-            cod = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")
+            n = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF     # sin el país: el español de Latinoamérica no está en la tabla
+            cods = [v for k, v in locale.windows_locale.items() if k & 0x3FF == n][:1]
         elif sys.platform == "darwin":
             import subprocess
             r = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, encoding="utf-8", errors="replace", timeout=3)
-            cod = (re.findall(r"[a-z]{2,3}", r.stdout) or [""])[0]
+            cods = re.findall(r"^\W*([a-z]{2,3})\b", r.stdout, re.M)
         else:
-            cod = next((v for v in map(os.environ.get, ("LC_ALL", "LC_MESSAGES", "LANG")) if v), "")
+            cods = [next((v for v in map(os.environ.get, ("LC_ALL", "LC_MESSAGES", "LANG")) if v), "")]
+            if not re.match(r"(C|POSIX)?(\.|$)", cods[0]):      # la lista ordenada manda, salvo sin idioma: como hace gettext
+                cods = os.environ.get("LANGUAGE", "").split(":") + cods
     except Exception:
         pass        # no saberlo no puede impedir que la app abra
-    cod = re.match("[a-z]*", cod.lower())[0]
-    cod = {"": "es", "c": "es", "posix": "es", "tl": "fil", "in": "id"}.get(cod, cod)
-    return cod if cod in LANGUAGES else "en"
+    cods = [re.match("[a-z]*", c.lower())[0] for c in cods if c] or ["es"]
+    cods = [{"c": "es", "posix": "es", "tl": "fil", "in": "id"}.get(c, c) for c in cods]
+    return next((c for c in cods if c in LANGUAGES), "en")
 
 
 def load_lang() -> str:
@@ -88,6 +91,11 @@ def load_lang() -> str:
         if saved in LANGUAGES:
             settings.set("lang", saved)
     return _use(saved if saved in LANGUAGES else system_lang())
+
+
+def every(text: str) -> dict[str, str]:
+    """El texto en todos los idiomas, para lo que lee el sistema y no la app."""
+    return {k: words(k).get(text, text) for k in LANGUAGES}
 
 
 def t(text: str) -> str:

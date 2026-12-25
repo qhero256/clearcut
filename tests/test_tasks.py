@@ -174,11 +174,11 @@ class Tasks(unittest.TestCase):
     def test_saying_no_changes_nothing(self):
         self.add(self.video, self.music)
         antes = self.d.project.to_dict()
-        self.addCleanup(i18n.set_lang, "es")
+        self.addCleanup(i18n._use, "es")
         for lang, (k, kind) in itertools.product(("es", "en"), (
                 ("limpiar", "video"), ("silencios", "video"), ("ajustar", "audio"), ("pistas", "video"), ("subtitulos", "video"),
                 ("fondo", "video"), ("ampliar", "video"), ("vertical", "video"))):
-            i18n.set_lang(lang)
+            i18n._use(lang)
             self.pick(kind)
             vistos = []
             answer(False, vistos)

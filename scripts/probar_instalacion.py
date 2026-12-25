@@ -154,6 +154,24 @@ def main():
         exige(p.poll() is None, f"la app se cerró sola (código {p.returncode})")
         return p
 
+    def idioma():
+        """Se abre en el idioma del equipo. En Linux se cambia aquí; Windows y Mac, tal como están en GitHub (en inglés), y el Mac también en portugués."""
+        def exige_que(sale, **mas):
+            e = {k: v for k, v in env.items() if k not in ("LC_ALL", "LC_MESSAGES", "LANGUAGE")} | mas
+            r = subprocess.run([str(py), "-c", "import sys; sys.path.insert(0, sys.argv[1]); from core import i18n; print(i18n.system_lang())",
+                                str(programa)], env=e, stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.strip()
+            exige(r == sale, f"el idioma del equipo es «{sale}» y la app entiende «{r}»")
+        if not (WIN or MAC):
+            for lang, sale in (("pt_BR.UTF-8", "pt"), ("es_CO.UTF-8", "es"), ("ko_KR.UTF-8", "en")):
+                exige_que(sale, LANG=lang)
+        elif os.environ.get("GITHUB_ACTIONS"):
+            suya = {"HOME": os.environ.get("HOME", "")}         # el idioma es de la persona, no de la carpeta de mentira
+            exige_que("en", **suya)
+            if MAC:
+                subprocess.run(["defaults", "write", "-g", "AppleLanguages", "-array", "ca-ES", "pt-BR", "en-US"], check=True)
+                exige_que("pt", **suya)
+                subprocess.run(["defaults", "write", "-g", "AppleLanguages", "-array", "en-US"], check=True)
+
     def clave():
         """Una clave de IA en el llavero de verdad. Solo en Windows: el de Mac y Linux depende de la carpeta personal, aquí de mentira."""
         if WIN:
@@ -185,6 +203,9 @@ def main():
             exige(p.exists(), f"no está {p}")
 
         cierra()
+        di("el idioma del equipo")
+        idioma()
+
         di("abrir; con la app abierta no se deja quitar ni actualizar")
         p = abre()
         viejo = programa / "viejo.txt"

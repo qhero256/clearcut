@@ -47,8 +47,23 @@ class Core(unittest.TestCase):
     def test_system_language(self):
         for cod, r in (("es_CO.UTF-8", "es"), ("en_US.UTF-8", "en"), ("fr_FR", "fr"), ("de_DE", "en"), ("C", "es"), ("", "es"), ("C.UTF-8", "es"),
                        ("fil_PH.UTF-8", "fil"), ("tl_PH", "fil"), ("in_ID", "id"), ("zh_CN.UTF-8", "zh"), ("pt_BR", "pt"), ("ar_EG", "ar")):
-            with mock.patch.dict(os.environ, {"LC_ALL": cod, "LC_MESSAGES": "", "LANG": ""}), mock.patch("sys.platform", "linux"):
+            with mock.patch.dict(os.environ, {"LC_ALL": cod, "LC_MESSAGES": "", "LANG": "", "LANGUAGE": ""}), mock.patch("sys.platform", "linux"):
                 self.assertEqual(i18n.system_lang(), r, cod)
+        # Con varios idiomas puestos en orden, el primero que ClearCut hable
+        for lang, lista, r in (("es_CO.UTF-8", "es_CO:es", "es"), ("en_US.UTF-8", "es_CO:es:en", "es"), ("ca_ES.UTF-8", "ca:es", "es"),
+                               ("de_DE.UTF-8", "de", "en"), ("C.UTF-8", "fr", "es"), ("it_IT.UTF-8", "", "it")):
+            with mock.patch.dict(os.environ, {"LC_ALL": "", "LC_MESSAGES": "", "LANG": lang, "LANGUAGE": lista}), mock.patch("sys.platform", "linux"):
+                self.assertEqual(i18n.system_lang(), r, (lang, lista))
+        for txt, r in (('(\n    "es-419",\n    "en-US"\n)\n', "es"), ('(\n    "de-DE",\n    "pt-BR"\n)\n', "pt"), ('(\n    "zh-Hans-CN"\n)\n', "zh"),
+                       ("(\n    fr\n)\n", "fr"), ('(\n    "de-DE"\n)\n', "en"), ("", "es")):
+            with mock.patch("sys.platform", "darwin"), mock.patch("subprocess.run", return_value=mock.Mock(stdout=txt)):
+                self.assertEqual(i18n.system_lang(), r, txt)
+        import ctypes
+        for n, r in ((0x580A, "es"), (0x240A, "es"), (0x0409, "en"), (0x0816, "pt"), (0x0464, "fil"), (0x0429, "fa"), (0x0407, "en"), (0x0804, "zh")):
+            dll = mock.Mock()
+            dll.kernel32.GetUserDefaultUILanguage.return_value = n
+            with mock.patch("sys.platform", "win32"), mock.patch.object(ctypes, "windll", dll, create=True):
+                self.assertEqual(i18n.system_lang(), r, hex(n))
 
     def test_download_only_if_checksum_matches(self):
         """Ni http, ni archivo cambiado, ni más grande de lo dicho; y no queda nada a medias."""
@@ -234,6 +249,8 @@ class Core(unittest.TestCase):
             self.assertTrue(shortcut.exists())
             if (d := shortcut.place()).suffix == ".desktop":
                 self.assertIn(f'"{shortcut.ROOT / "ClearCut.sh"}"', d.read_text(encoding="utf-8"))
+                self.assertIn("\nComment[es]=Edita, limpia la voz", d.read_text(encoding="utf-8"))     # el menú, en el idioma del equipo
+                self.assertEqual(d.read_text(encoding="utf-8").count("\nComment["), len(i18n.LANGUAGES))
                 if shutil.which("desktop-file-validate"):
                     self.assertEqual(subprocess.run(["desktop-file-validate", str(d)], capture_output=True).stdout, b"")
             shortcut.remove()

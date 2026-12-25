@@ -332,6 +332,11 @@ class Dialog(QDialog):
                 self.resize(self.width(), alto)
         return r
 
+    def exec(self) -> int:
+        r = super().exec()
+        self.deleteLater()      # si no, cada ventana cerrada sigue viva (unos 100 controles y 3 MB) hasta salir de la app
+        return r
+
     def fill(self, body: QWidget, width: int = 460, tall: bool = False, most: int = 760):
         """Pone el contenido; `tall` = con desplazamiento, para lo que no cabe siempre."""
         lay = self.layout()

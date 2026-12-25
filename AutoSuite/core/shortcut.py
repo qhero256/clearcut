@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from core import about, paths, settings
-from core.i18n import t
+from core.i18n import every, t
 
 ROOT = Path(__file__).resolve().parents[2]      # donde están los lanzadores
 ICON = ROOT / "AutoSuite" / "assets" / "icon.png"
@@ -42,9 +42,10 @@ def _quote(s: str) -> str:
 
 
 def _linux(dst: Path) -> None:
+    dice = every("Edita, limpia la voz, corta silencios y publica. Todo en uno.")       # el menú elige el suyo, aunque la app esté en otro
     dst.write_text("\n".join([
         "[Desktop Entry]", "Type=Application", "Version=1.0", f"Name={about.NAME}",
-        "Comment=" + t("Edita, limpia la voz, corta silencios y publica. Todo en uno."),
+        "Comment=" + dice["en"], *(f"Comment[{k}]={v}" for k, v in dice.items()),
         f"Exec=/bin/bash {_quote(str(ROOT / 'ClearCut.sh'))} %F",
         "Icon=" + str(ICON).replace("\\", "\\\\"), "Terminal=false", "Categories=AudioVideo;Video;AudioVideoEditing;",
         "StartupWMClass=clearcut", ""]), encoding="utf-8")

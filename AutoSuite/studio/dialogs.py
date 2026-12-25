@@ -432,13 +432,13 @@ class PrefsDialog(Dialog):
         super().__init__(parent, t("Ajustes"), width=560)
         self.jobs, self.restart, self.erase = jobs, False, False
         self.pack = ""
-        self.lang0, self.theme0 = get_lang(), C.theme
+        self.lang0, self.theme0 = settings.get("lang", get_lang()), C.theme
         self.level = Segment({k: v[0] for k, v in performance.LEVELS.items()}, performance.level(), self.set_level,
                              {"ligero": "speed", "equilibrado": "fit", "potente": "bolt"})
         self.desc, self.pc = label("", "soft", True), label(t("Mirando tu equipo…"), "soft", True)
         self.engine = btn("…", "bolt", self.install)       # sin texto nacería con el tamaño de un icono, y así se quedaba
         self.engine.hide()
-        self.lang, self.theme = Combo(LANGUAGES, self.lang0), Segment({"oscuro": "Oscuro", "claro": "Claro"}, self.theme0)
+        self.lang, self.theme = Combo(LANGUAGES, self.lang0, names=True), Segment({"oscuro": "Oscuro", "claro": "Claro"}, self.theme0)
         self.used = label("", "soft", True)
         self.wipe = btn(t("Borrar lo descargado"), "trash", self.clean)
         self.link = QCheckBox(t("Tener ClearCut en el menú de aplicaciones"))
@@ -453,7 +453,7 @@ class PrefsDialog(Dialog):
             None, gap=12, margins=(0, 0, 8, 0)))
         self.fill(cuerpo, 560, True, 640)
         self.button(t("Listo"), self.close_ok, "accent")
-        self.set_level(self.level.get())
+        self.desc.setText(t(performance.LEVELS[self.level.get()][1]))       # mirar los ajustes no guarda nada: el nivel sigue siendo el del equipo
         self.measure()
         _Ask(self, lambda: (performance.gpu(), performance.can_power()), self.found)
 
