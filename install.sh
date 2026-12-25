@@ -9,7 +9,7 @@
 set -eu
 
 VERSION=5.1.1
-SUMA=PENDIENTE
+SUMA=5cc1f5d23e1a6a5f2e0cabc793e098a3cb705a7bd18982ceb1c504b88c031ca9
 URL=https://github.com/qhero256/clearcut/releases/download/v$VERSION/ClearCut-$VERSION.tar.gz
 
 di() { case "${LC_ALL:-${LC_MESSAGES:-${LANG:-es}}}" in es*|C*|POSIX) printf '\n  %s\n' "$1" ;; *) printf '\n  %s\n' "$2" ;; esac; }
